@@ -41,3 +41,10 @@ moodle_install: False
 moodle_enabled: False
 mediawiki_install: False
 mediawiki_enabled: False
+
+# Uzaktan erişim araçları kapalı: offline cihazda gereksiz ve güvenlik riski
+# Remote-access tools off: not needed offline, and a security risk
+tailscale_install: False
+tailscale_enabled: False
+remoteit_install: False
+remoteit_enabled: False
