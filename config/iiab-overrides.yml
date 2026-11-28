@@ -24,9 +24,10 @@ kiwix_enabled: True
 maps_install: True
 maps_enabled: True
 
-# Kolibri (offline lessons)
-kolibri_install: True
-kolibri_enabled: True
+# Kolibri (çevrimdışı dersler): içerik yüklemediğimiz için kapalı. ~110 MB bellek kazandırır.
+# Kolibri (offline lessons): off, we ship no lesson channels. Saves ~110 MB RAM.
+kolibri_install: False
+kolibri_enabled: False
 
 # Admin console (content downloads from the browser)
 admin_console_install: True
@@ -48,3 +49,10 @@ tailscale_install: False
 tailscale_enabled: False
 remoteit_install: False
 remoteit_enabled: False
+
+# HAS Disk 2-4 GB RAM'li cihazlarda da rahat çalışsın diye kullanılmayan servisler kapalı
+# Unused services off so HAS Disk runs comfortably on 2-4 GB devices
+sugarizer_install: False      # çocuk eğitim platformu, ~210 MB (mongod + node)
+sugarizer_enabled: False
+calibreweb_install: False     # e-kitap sunucusu, kitap yüklemiyoruz
+calibreweb_enabled: False
