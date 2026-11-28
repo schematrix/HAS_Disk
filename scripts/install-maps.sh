@@ -25,6 +25,15 @@ FQR_DIR="/library/www/maps/$REGION.fqr"
 
 [ -x "$TOOL" ] || { echo "IIAB Maps bölge aracı yok / IIAB Maps region tool missing: $TOOL" >&2; exit 1; }
 
+# Varsayılan harita stili "natural" (binaları gösterir, açılışta uydu öne çıkmaz).
+# IIAB'nin varsayılanı "hybrid". Kullanıcı menüden istediği stile geçebilir.
+# Default map style "natural" (shows buildings). Users can still switch styles.
+MAPS_HTML=/library/www/maps/index.html
+if [ -f "$MAPS_HTML" ] && grep -q '_mapStyleChoice : STYLE_HYBRID' "$MAPS_HTML"; then
+  sed -i 's/_mapStyleChoice : STYLE_HYBRID/_mapStyleChoice : STYLE_NATURAL/' "$MAPS_HTML"
+  echo "Varsayılan harita stili natural yapıldı / default map style set to natural"
+fi
+
 if [ -f "$FQR_DIR/meta.json" ] && ls "$FQR_DIR"/openstreetmap-openmaptiles.*.pmtiles >/dev/null 2>&1; then
   echo "OK harita zaten kurulu / map already installed: $FQR_DIR"
   exit 0
