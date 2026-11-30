@@ -1,0 +1,369 @@
+name: Docker
+
+# Çok mimarili imajı derler, her mimaride dener (docker/test.sh), amd64 imajıyla tarayıcı testlerini çalıştırır
+# (e2e/) ve GitHub Container Registry'ye (ghcr.io) gönderir. amd64 imajı ilk işte bir kez derlenir; amd64 imaj testi
+# ve tarayıcı testleri onu kullanır, tarayıcı testleri diğer mimarileri beklemeden başlar.
+# Builds the multi-architecture image, tests it on every platform (docker/test.sh), runs the browser tests with
+# the amd64 image (e2e/) and pushes it to ghcr.io. The amd64 image is built once in the first job; the amd64 image
+# test and the browser tests reuse it, and the browser tests start without waiting for the other platforms.
+# Gönderim yalnız tüm testler geçince ve yalnız ana daldan / sürüm etiketinden. Diğer dallarda ve PR'larda
+# yalnız derlenir ve denenir (fork'ta çalışırken de).
+# Pushing happens only after every test passes, and only from the default branch or a version tag.
+# Other branches and pull requests are only built and tested (also while working in a fork).
+# Haftalık derleme Alpine güvenlik düzeltmelerini imaja alır. / The weekly build picks up Alpine security fixes.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths:
+      - "docker/**"
+      - "admin/**"
+      # İmaja scripts/ klasörünün tamamı giriyor / the whole scripts/ folder goes into the image
+      - "scripts/**"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "config/**"
+      - "www/**"
+      - "e2e/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths:
+      - "docker/**"
+      - "admin/**"
+      # İmaja scripts/ klasörünün tamamı giriyor / the whole scripts/ folder goes into the image
+      - "scripts/**"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "config/**"
+      - "www/**"
+      - "e2e/**"
+      - ".github/workflows/docker.yml"
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLATFORMS: linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6,linux/386
+
+jobs:
+  lint:
+    name: Dockerfile + compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.15.1 < docker/Dockerfile
+
+      - name: compose.yaml
+        run: docker compose -f compose.yaml config --quiet
+
+  # amd64 imajı bir kez: amd64 imaj testi ve tarayıcı testleri artifact'tan yükler.
+  # The amd64 image, once: the amd64 image test and the browser tests load it from the artifact.
+  image:
+    name: Derle / build linux/amd64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Derle / build
+        uses: docker/build-push-action@v7.4.0
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: has-disk:ci
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,scope=amd64,mode=max
+
+      - name: İmajı sakla / save the image
+        run: docker save has-disk:ci | gzip -1 > "$RUNNER_TEMP/has-disk-amd64.tar.gz"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: has-disk-image-amd64
+          path: ${{ runner.temp }}/has-disk-amd64.tar.gz
+          retention-days: 1
+
+  test:
+    name: Test ${{ matrix.platform }}
+    needs: image
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # amd64: ayrıca gerçek indirme (~15 MB) ve compose ile açılış / also a real download (~15 MB) and a compose start
+          - { platform: linux/amd64, scope: amd64, runner: ubuntu-latest, qemu: false, full: true }
+          # arm64 GitHub'ın ARM makinesinde, emülasyonsuz / on GitHub's ARM runner, no emulation
+          - { platform: linux/arm64, scope: arm64, runner: ubuntu-24.04-arm, qemu: false, full: false }
+          - { platform: linux/arm/v7, scope: armv7, runner: ubuntu-latest, qemu: true, full: false }
+          - { platform: linux/arm/v6, scope: armv6, runner: ubuntu-latest, qemu: true, full: false }
+          # 386 ubuntu-24.04'te: ubuntu-latest (26.04) Docker 29.4.2 ile geliyor, o sürüm 32 bit x86'da socketcall'u
+          # kapatıyor (actions/runner-images#14790, moby/profiles#21; 29.4.3'te düzeldi). 24.04'te Docker 28.0.4.
+          # 386 on ubuntu-24.04: ubuntu-latest (26.04) ships Docker 29.4.2, which blocks socketcall on 32-bit x86
+          # (actions/runner-images#14790, moby/profiles#21; fixed in 29.4.3). 24.04 has Docker 28.0.4.
+          - { platform: linux/386, scope: "386", runner: ubuntu-24.04, qemu: false, full: false }
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: docker/setup-qemu-action@v4.4.0
+        if: matrix.qemu
+
+      - uses: docker/setup-buildx-action@v4.4.1
+
+      # Raporun adı ve environment.txt: hangi işletim sistemi, Docker ve mimaride denendiği.
+      # Report name and environment.txt: which OS, Docker and platform the test ran on.
+      - name: Ortam / environment
+        id: env
+        env:
+          SCOPE: ${{ matrix.scope }}
+          PLATFORM: ${{ matrix.platform }}
+          QEMU: ${{ matrix.qemu }}
+        run: |
+          . /etc/os-release
+          docker_v=$(docker version -f '{{.Server.Version}}')
+          containerd_v=$(docker version -f '{{range .Server.Components}}{{if eq .Name "containerd"}}{{.Version}}{{end}}{{end}}')
+          mkdir -p "$RUNNER_TEMP/report"
+          {
+            echo "platform:   $PLATFORM (QEMU: $QEMU)"
+            echo "runner:     $PRETTY_NAME, $(uname -m), kernel $(uname -r), image ${ImageOS:-?} ${ImageVersion:-?}"
+            echo "docker:     $docker_v, containerd $containerd_v"
+            echo "buildx:     $(docker buildx version)"
+            echo "go (build): $(sed -n 's/^FROM .*golang:\([^ ]*\).*/\1/p' docker/Dockerfile)"
+            echo "commit:     $GITHUB_SHA ($GITHUB_REF_NAME, $GITHUB_EVENT_NAME)"
+            echo "run:        $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee "$RUNNER_TEMP/report/environment.txt"
+          echo "artifact=has-disk-${SCOPE}-${ID}${VERSION_ID}-docker${docker_v}" >> "$GITHUB_OUTPUT"
+
+      # amd64: ilk işte derlenen imaj / amd64: the image built in the first job
+      - uses: actions/download-artifact@v8.0.2
+        if: matrix.scope == 'amd64'
+        with:
+          name: has-disk-image-amd64
+          path: ${{ runner.temp }}
+
+      - name: İmajı yükle / load the image
+        id: load
+        if: matrix.scope == 'amd64'
+        run: gunzip -c "$RUNNER_TEMP/has-disk-amd64.tar.gz" | docker load
+
+      - name: Derle / build
+        id: build
+        if: matrix.scope != 'amd64'
+        uses: docker/build-push-action@v7.4.0
+        env:
+          # Adı okunmayan .dockerbuild kayıtları yüklenmesin; özet yine yazılır.
+          # Do not upload the opaque .dockerbuild records; the summary is still written.
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: has-disk:ci
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: type=gha,scope=${{ matrix.scope }}
+          cache-to: type=gha,scope=${{ matrix.scope }},mode=max
+
+      # İmajın içindeki sürümler ve paket listesi rapora / versions and package list inside the image
+      - name: İmaj bilgisi / image details
+        if: steps.build.outcome == 'success' || steps.load.outcome == 'success'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          r="$RUNNER_TEMP/report"
+          {
+            docker image inspect has-disk:ci -f 'image:      {{.Id}}, {{.Size}} bytes, {{.Os}}/{{.Architecture}}'
+            docker run --rm --platform "$PLATFORM" --entrypoint sh has-disk:ci -c '
+              echo "alpine:     $(cat /etc/alpine-release)"
+              echo "kiwix:      $(kiwix-serve --version 2>&1 | head -1)"
+              echo "nginx:      $(nginx -v 2>&1 | sed "s/^nginx version: //")"
+              echo "musl:       $(apk info -v 2>/dev/null | grep "^musl-[0-9]")"'
+          } | tee -a "$r/environment.txt"
+          docker run --rm --platform "$PLATFORM" --entrypoint apk has-disk:ci info -v | sort > "$r/packages.txt"
+
+      - name: İmaj testi / image test
+        env:
+          HAS_TEST_TIMEOUT: "600"
+          HAS_TEST_LOGS: ${{ runner.temp }}/report/container.log
+          PLATFORM: ${{ matrix.platform }}
+          DOWNLOAD: ${{ matrix.full && '1' || '' }}
+        run: bash docker/test.sh has-disk:ci --platform "$PLATFORM" ${DOWNLOAD:+--download} 2>&1 | tee "$RUNNER_TEMP/report/test.txt"
+
+      - name: compose ile açılış / start with compose
+        if: matrix.full
+        run: |
+          docker tag has-disk:ci ghcr.io/schematrix/has-disk:latest
+          mkdir -p "$RUNNER_TEMP/compose-library"
+          export HAS_PORT=18091 HAS_LIBRARY="$RUNNER_TEMP/compose-library"
+          docker compose -p has-ci up -d --no-build --pull never --wait --wait-timeout 240
+          curl -fsS -o /dev/null http://127.0.0.1:18091/home/
+          session=$(curl -fsS http://127.0.0.1:18091/admin/api/session)
+          [[ $session == *'"setup":true'* ]]
+          test -s "$HAS_LIBRARY/www/html/home/services.json"
+          docker compose -p has-ci logs > "$RUNNER_TEMP/report/compose.log" 2>&1
+          docker compose -p has-ci down
+
+      # Her işte rapor: environment.txt (işletim sistemi, Docker, imaj sürümleri), packages.txt, test.txt,
+      # container.log. Adında mimari, işletim sistemi ve Docker sürümü var.
+      # A report from every job: environment.txt (OS, Docker, image versions), packages.txt, test.txt,
+      # container.log. Its name carries the platform, OS and Docker version.
+      - name: Rapor / report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ steps.env.outputs.artifact || format('has-disk-{0}', matrix.scope) }}
+          path: ${{ runner.temp }}/report/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Tarayıcı testleri (Playwright): ana sayfa, okuyucu, acil sayfası ve panel; masaüstü (Chromium, Firefox,
+  # WebKit) ve telefon/tablet; her Playwright sürümü kendi tarayıcılarıyla (eski telefonlar da bağlanır).
+  # Browser tests (Playwright): homepage, reader, emergency page and panel; desktop (Chromium, Firefox, WebKit)
+  # and phones/tablets; every Playwright version brings its own browsers (old phones connect too).
+  e2e:
+    name: E2E (${{ matrix.gen.name }}, ${{ matrix.shard }}/2)
+    # Yalnız amd64 imajını bekler, diğer mimarilerin testleriyle aynı anda koşar.
+    # Waits only for the amd64 image and runs alongside the other platforms' tests.
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Her tarayıcı kuşağı iki parçaya bölünür (playwright --shard); her parça kendi HAS konteyneriyle ayrı
+        # makinede. Aynı anda en çok 20 iş (GitHub Free): 1 lint + 5 mimari + 14 parça.
+        # Every browser generation is split in two (playwright --shard); each part on its own machine with its own
+        # HAS container. At most 20 jobs at once (GitHub Free): 1 lint + 5 platforms + 14 parts.
+        shard: [1, 2]
+        # Destek sınırları: işletim sistemi ya da cihaz için son sürümler ve ESR'ler.
+        # Support limits: the last versions for an OS or a device, and the ESR releases.
+        gen:
+          # e2e/package-lock.json'daki sürüm / the version in e2e/package-lock.json
+          - { name: latest browsers, slug: latest }
+          # Firefox 140 güncel ESR / Firefox 140 is the current ESR
+          - { name: "Chrome 139, Firefox 140 ESR, Safari 26.0", slug: chrome139, playwright: 1.54.2 }
+          - { name: "Chrome 130, Firefox 131, Safari 18.0", slug: chrome130, playwright: 1.48.2 }
+          # Chrome 128 macOS 10.15'te son / Chrome 128 is the last one on macOS 10.15
+          - { name: "Chrome 128, Firefox 128 ESR, Safari 18.0", slug: chrome128, playwright: 1.46.1 }
+          # Chrome 116 macOS 10.13/10.14'te, Firefox 115 ESR Windows 7/8.1'de son
+          # Chrome 116 is the last on macOS 10.13/10.14, Firefox 115 ESR the last on Windows 7/8.1
+          - { name: "Chrome 116, Firefox 115 ESR, Safari 17.0", slug: chrome116, playwright: 1.37.1, image: jammy }
+          # Chrome 109 Windows 7/8.1'de, Safari 16 iPhone 8 ve X'te son
+          # Chrome 109 is the last on Windows 7/8.1, Safari 16 the last on the iPhone 8 and X
+          - { name: "Chrome 109, Firefox 107, Safari 16.4", slug: chrome109, playwright: 1.29.2, image: jammy }
+          # Safari 15 iPhone 6s ve 7'de son / Safari 15 is the last on the iPhone 6s and 7
+          - { name: "Chrome 102, Firefox 99, Safari 15.4", slug: chrome102, playwright: 1.22.2, image: focal }
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # İlk işte derlenen amd64 imajı / the amd64 image built in the first job
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: has-disk-image-amd64
+          path: ${{ runner.temp }}
+
+      - name: İmajı yükle / load the image
+        run: gunzip -c "$RUNNER_TEMP/has-disk-amd64.tar.gz" | docker load
+
+      - name: HAS konteyneri, hesap, iki ZIM / HAS container, account, two ZIMs
+        run: bash e2e/prepare.sh has-disk:ci
+
+      - name: Sürüm / version
+        id: ver
+        env:
+          VERSION: ${{ matrix.gen.playwright }}
+        run: echo "playwright=${VERSION:-$(node -p "require('./e2e/package-lock.json').packages['node_modules/@playwright/test'].version")}" >> "$GITHUB_OUTPUT"
+
+      - name: Playwright ${{ steps.ver.outputs.playwright }}
+        env:
+          CI: "1"
+          VERSION: ${{ steps.ver.outputs.playwright }}
+          FLAVOR: ${{ matrix.gen.image || 'noble' }}
+          SHARD: ${{ matrix.shard }}/2
+        run: bash e2e/run.sh "$VERSION" "$FLAVOR" --shard="$SHARD"
+
+      - name: Rapor / report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-${{ matrix.gen.slug }}-playwright${{ steps.ver.outputs.playwright }}-${{ matrix.gen.image || 'noble' }}-${{ matrix.shard }}of2
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  publish:
+    name: Yayımla / publish
+    needs: [lint, test, e2e]
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: docker/setup-qemu-action@v4.4.0
+
+      - uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Imaj adı / image name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/has-disk" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/metadata-action@v6.2.0
+        id: meta
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Test işlerinin önbelleği kullanılır: denenen katmanlar yayımlanır.
+      # Uses the test jobs' cache: the layers that were tested are the ones published.
+      - name: Tüm mimariler / all platforms
+        uses: docker/build-push-action@v7.4.0
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: ${{ env.PLATFORMS }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          sbom: true
+          provenance: mode=max
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
+            type=gha,scope=armv7
+            type=gha,scope=armv6
+            type=gha,scope=386

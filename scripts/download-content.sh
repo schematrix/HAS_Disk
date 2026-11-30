@@ -13,6 +13,8 @@
 #
 # Kullanım / usage:  sudo ./scripts/download-content.sh [config-dosyası]
 # Ortam / environment:  DEST=/library/zims/content  RESERVE_GB=5 (boş bırakılacak pay / headroom to keep free)
+#   KIWIX_LIB_CMD=iiab-make-kiwix-lib (Kiwix kütüphanesini yenileyen komut; Docker imajında kiwix-library)
+#   KIWIX_LIB_CMD=iiab-make-kiwix-lib (command that rebuilds the Kiwix library; kiwix-library in the Docker image)
 set -uo pipefail
 
 [ "$EUID" -eq 0 ] || { echo "sudo ile çalıştır / run with sudo" >&2; exit 1; }
@@ -22,7 +24,7 @@ RESERVE_GB="${RESERVE_GB:-5}"
 BASE=https://download.kiwix.org/zim
 CATALOG_URL="${CATALOG_URL:-https://library.kiwix.org/catalog/v2/entries?count=-1}"
 
-if ! mountpoint -q /library; then
+if ! findmnt -rn --mountpoint /library >/dev/null; then
   if findmnt --fstab --mountpoint /library >/dev/null; then
     echo "HATA / ERROR: /library için ayarlı disk bağlı değil / the configured disk for /library is not mounted" >&2
     echo "Diski bağlayıp tekrar çalıştır / mount the disk and retry: sudo mount /library" >&2
@@ -86,8 +88,12 @@ while read -r folder prefix _; do
   sizetxt="boyut bilinmiyor / size unknown"; [ -n "$size" ] && sizetxt="$((size / 1024 / 1024)) MB"
   echo ">> $latest indiriliyor / downloading ($sizetxt)"
   df -h "$DEST" | tail -1
-  if ! wget -c --progress=dot:giga -O "$DEST/$latest.part" "$url" < /dev/null; then
-    echo "!! $latest indirilemedi / download failed (tekrar çalıştır / re-run to resume)"; failed=1; continue
+  # curl -C -: yarım dosyadan devam eder; dosya zaten tamsa indirme atlanır.
+  # curl -C -: resumes the partial file; skipped when the file is already complete.
+  if [ -z "$size" ] || [ "$have" != "$size" ]; then
+    if ! curl -fL -C - --retry 5 --retry-delay 10 --progress-bar -o "$DEST/$latest.part" "$url" < /dev/null; then
+      echo "!! $latest indirilemedi / download failed (tekrar çalıştır / re-run to resume)"; failed=1; continue
+    fi
   fi
 
   # SHA-256 doğrulama / verification
@@ -136,13 +142,16 @@ while read -r folder prefix _; do
 done < "$CONF"
 
 echo ">> Kiwix kütüphanesi güncelleniyor / rebuilding Kiwix library"
-if command -v iiab-make-kiwix-lib >/dev/null; then
-  iiab-make-kiwix-lib || {
+# İndirilen katalogla kesin boyutları güncelle (tam content.conf) / refresh exact sizes from the downloaded catalog (full content.conf)
+[ -n "$CAT" ] && CATALOG_FILE="$CAT" "$(dirname "$0")/catalog-sizes.sh" >/dev/null 2>&1
+KIWIX_LIB_CMD="${KIWIX_LIB_CMD:-iiab-make-kiwix-lib}"
+if command -v "$KIWIX_LIB_CMD" >/dev/null; then
+  "$KIWIX_LIB_CMD" || {
     printf '!! Kiwix kütüphanesi güncellenemedi / Kiwix library rebuild failed (exit %s)\n' "$?" >&2
     failed=1
   }
 else
-  echo "!! iiab-make-kiwix-lib yok / not found. Internet-in-a-Box kurulu mu? / is Internet-in-a-Box installed?"; failed=1
+  echo "!! $KIWIX_LIB_CMD yok / not found. Internet-in-a-Box kurulu mu? / is Internet-in-a-Box installed?"; failed=1
 fi
 
 exit $failed

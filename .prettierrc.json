@@ -1,0 +1,4 @@
+{
+  "printWidth": 120,
+  "overrides": [{ "files": "e2e/**/*.js", "options": { "singleQuote": true } }]
+}
