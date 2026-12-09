@@ -38,7 +38,7 @@ done
 # ---------------------------------------------------------------- servisler
 say "Servisler / services"
 if has systemctl; then
-  for svc in nginx kiwix-serve hostapd dnsmasq kolibri; do
+  for svc in nginx kiwix-serve hostapd dnsmasq avahi-daemon kolibri; do
     if ! systemctl list-unit-files "$svc.service" --no-legend 2>/dev/null | grep -q .; then
       info "$svc kurulu değil / not installed"
       continue

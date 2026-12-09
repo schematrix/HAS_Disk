@@ -79,6 +79,7 @@ fi
 say "3/3 Ana sayfa / homepage"
 "$REPO/scripts/install-homepage.sh"
 "$REPO/scripts/install-disk-health.sh"
+"$REPO/scripts/enable-server-access.sh"
 
 say "Kurulum sonrası sağlık kontrolü / post-install health check"
 echo "İçerikler henüz indirilmediyse ZIM uyarıları normaldir / ZIM warnings are expected before downloading content."
