@@ -130,6 +130,7 @@ install.sh                 main installer
 scripts/setup-ssd.sh       mounts the SSD at /library
 scripts/download-content.sh  downloads/updates ZIM files from Kiwix
 scripts/install-homepage.sh  installs the custom homepage
+scripts/enable-server-access.sh  enables LAN/hotspot access and box.lan name
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
@@ -175,6 +176,7 @@ It checks free space on the SD card and SSD, the web, Kiwix, hotspot and DHCP se
   ```
   `br0` should now be UP with 10.10.10.10 and `wlan0` should show `state forwarding`.
 - **SSH without a cable:** join the Pi's hotspot and use `ssh user@10.10.10.10`.
+- **The homepage is unreachable over the hotspot:** run `sudo ./scripts/enable-server-access.sh`, then retry `http://box.lan/home`. This enables the `box.lan` name and starts/restarts the web, DNS and hotspot services.
 - **Restoring the original homepage:** `sudo cp /library/www/html/home/index.html.iiab-original /library/www/html/home/index.html`
 
 ### License
