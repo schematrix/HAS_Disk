@@ -82,6 +82,13 @@ sudo ./scripts/download-content.sh
 ```
 If an SSD is configured for `/library` but isn't mounted, the script stops before downloading. Reconnect the SSD, run `sudo mount /library`, then retry.
 
+The 160 GB estimate is for the default ZIM downloads; it does not include maps selected separately in the admin console. Actual sizes change with the Kiwix catalog. Check current use and free space with:
+```bash
+du -sh /library/zims/content
+df -h /library
+```
+The download script keeps 5 GB free by default (`RESERVE_GB=5`). Leave room for temporary files and any maps you add.
+
 **6. Maps.** Open `http://<pi-ip>/admin` (user `iiab-admin`), go to the maps section of the **Install Content** menu and choose the regions you want.
 
 **7. Use it.** Join the Wi-Fi network you created and open **http://box.lan/home**.
@@ -234,6 +241,13 @@ Kurulum sırasında Internet-in-a-Box kendisi üç şey sorar: `iiab-admin` kull
 sudo ./scripts/download-content.sh
 ```
 `/library` için SSD ayarlıysa ve disk bağlı değilse betik indirmeye başlamadan durur. SSD'yi tak, `sudo mount /library` ile bağla ve tekrar dene.
+
+160 GB değeri varsayılan ZIM indirmelerinin yaklaşık boyutudur; yönetim panelinden ayrıca seçilen haritalar bu hesaba dahil değildir. Kiwix kataloğu değiştikçe gerçek boyut da değişir. Kullanılan ve boş alanı şu komutlarla kontrol et:
+```bash
+du -sh /library/zims/content
+df -h /library
+```
+İndirme betiği varsayılan olarak 5 GB boş alan bırakır (`RESERVE_GB=5`). Geçici dosyalar ve ekleyeceğin haritalar için de yer bırak.
 
 **6. Haritalar.** `http://<pi-ip>/admin` adresine gir (kullanıcı adı `iiab-admin`), **Install Content** menüsündeki harita bölümüne git ve istediğin bölgeleri seç.
 
