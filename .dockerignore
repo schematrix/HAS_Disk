@@ -1,0 +1,9 @@
+# Docker derleme bağlamına girmesin: indirilen içerik (library/) GB'larca olabilir.
+# Keep out of the Docker build context: downloaded content (library/) can be many GB.
+.git
+.github
+library
+assets
+saglik
+*.md
+*.zip

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAS_PrepperDisk · Yönetim / Admin</title>
+<meta name="description" content="HAS yönetim paneli / HAS admin panel">
+<!-- Simge: panelin CSP'si (default-src 'self') data: adresine izin vermez; /favicon.ico nginx'te boş cevap.
+     Icon: the panel CSP (default-src 'self') blocks data: URLs; /favicon.ico gets an empty answer from nginx. -->
+<script src="/home/has.js"></script>
+<style>
+  body{margin:0;background:#E5E5E5;font:13px Verdana,Arial,sans-serif;color:#000}
+  .wrap{max-width:900px;margin:10px auto;background:#fff;border:1px solid #A9B8C2;padding:10px 14px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  h1{font:bold 20px "Trebuchet MS",Verdana,sans-serif;color:#006699;margin:4px 0}
+  h2{font-size:14px;background:#006699;color:#fff;margin:16px 0 0;padding:6px 8px}
+  table{width:100%;border-collapse:collapse}
+  td,th{border-bottom:1px solid #D1D7DC;padding:6px;text-align:left;vertical-align:top}
+  th{background:#DEE3E7;font-size:12px}
+  .small{font-size:11px;color:#555}
+  .ok{color:#2a7a2a}
+  button{font:12px Verdana,sans-serif;padding:6px 10px;cursor:pointer}
+  .lang button{padding:3px 7px}
+  .lang{display:flex;gap:6px;align-items:center}
+  select.theme{font:12px Verdana,sans-serif;padding:3px}
+  .lang button[aria-pressed="true"]{font-weight:bold;background:#006699;color:#fff;border:1px solid #006699}
+  input{font:13px Verdana,sans-serif;padding:6px;width:100%;box-sizing:border-box;margin:2px 0 8px}
+  input[type=checkbox]{width:auto}
+  form.box{max-width:340px}
+  pre{background:#111;color:#ddd;padding:8px;max-height:320px;overflow:auto;font-size:11px;white-space:pre-wrap}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .err{color:#B00000;margin:6px 0}
+  a{color:#006699}
+  dialog{border:1px solid #A9B8C2;padding:0;max-width:360px;width:90%}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h2{margin:0}
+  dialog .in{padding:10px 12px}
+  dialog .btns{display:flex;gap:8px;justify-content:flex-end}
+  #confirmFile{display:block;white-space:pre-line;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+  button.danger{background:#B00000;color:#fff;border:1px solid #B00000}
+  h3.grp{font-size:13px;margin:14px 0 0;padding:6px 8px;background:#EEF2F5;border-left:4px solid #006699;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  h3.grp label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  h3.grp input{margin:0}
+  /* Grup tabloları aynı sütun genişliğinde / group tables share column widths */
+  table.ct{table-layout:fixed}
+  .ct .c-chk{width:32px} .ct .c-item{width:32%} .ct .c-dev{width:26%} .ct .c-act{width:84px}
+  /* Dar ekranda Not sütunu gizli; not içerik adının altında / on narrow screens the note sits under the item name */
+  .note-s{display:none;margin-top:3px}
+  .newver{color:#8a4b00;font-weight:bold}
+  html[data-theme="dark"] .newver{color:#ffc078}
+  /* Koyu tema (data-theme="dark", başta seçilir) / dark theme */
+  html[data-theme="dark"] body{background:#1b1f23;color:#e6e6e6}
+  /* Bildirim: iş başlayınca ve bitince sayfanın altında; ekran okuyucuya da duyurulur.
+     Notice: shown at the bottom when a job starts and ends; announced to screen readers too. */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;
+    max-width:min(560px,calc(100% - 24px));display:flex;gap:10px;align-items:center;padding:10px 12px;
+    background:#1f5e2e;color:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:13px}
+  /* display:flex, hidden özniteliğini ezmesin / display:flex must not override the hidden attribute */
+  .toast[hidden]{display:none}
+  .toast.err{background:#8f1d1d}
+  .jobst{font-weight:bold;color:#1d4e72}
+  .jobst.bad{color:#B00000}
+  html[data-theme="dark"] .jobst{color:#7cc4ee}
+  html[data-theme="dark"] .jobst.bad{color:#ff7b7b}
+  .toast.info{background:#1d4e72}
+  .toast button{min-height:24px;min-width:24px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);cursor:pointer}
+  html[data-theme="dark"] .wrap,html[data-theme="dark"] dialog{background:#23292f;border-color:#3a444d;color:#e6e6e6}
+  html[data-theme="dark"] h1,html[data-theme="dark"] a{color:#7cc4ee}
+  html[data-theme="dark"] h2{background:#1f4a68}
+  html[data-theme="dark"] th{background:#2e3740;color:#e6e6e6}
+  html[data-theme="dark"] td,html[data-theme="dark"] th{border-color:#3a444d}
+  html[data-theme="dark"] .small{color:#a8b3bd}
+  html[data-theme="dark"] .ok{color:#7fd17f}
+  html[data-theme="dark"] .err{color:#ff7b7b}
+  html[data-theme="dark"] input{background:#1b1f23;color:#e6e6e6;border:1px solid #4a5a66}
+  html[data-theme="dark"] button{background:#2f3841;color:#e6e6e6;border:1px solid #6b7780}
+  html[data-theme="dark"] button.danger{background:#8f2a2a;border-color:#b04545}
+  html[data-theme="dark"] .lang button[aria-pressed="true"]{background:#7cc4ee;color:#151a1e;border-color:#7cc4ee}
+  html[data-theme="dark"] pre{background:#0f1215}
+  html[data-theme="dark"] code{color:#ffc078}
+  html[data-theme="dark"] h3.grp{background:#2a323a;border-left-color:#7cc4ee}
+
+  td{overflow-wrap:anywhere}
+  td button{white-space:nowrap;overflow-wrap:normal}
+  @media (max-width:600px){
+    .hide-s{display:none}
+    .note-s{display:block}
+    .ct .c-chk{width:22px} .ct .c-item{width:auto} .ct .c-dev{width:36%} .ct .c-act{width:64px}
+    .ct td:first-child,.ct th:first-child{padding-left:2px;padding-right:2px}
+    .wrap{margin:0;border:0;padding:8px 10px}
+    button{min-height:38px;padding:8px 12px}
+    td,th{padding:8px 4px}
+    pre{max-height:240px}
+  }
+
+  /* Erişilebilirlik: içeriğe atla bağlantısı ve klavye odağı / accessibility: skip link and keyboard focus */
+  .skip{position:absolute;left:-9999px;top:0;z-index:1000;background:#000;color:#fff;padding:10px 14px;font-weight:bold}
+  .skip:focus{left:8px;top:8px}
+  :focus-visible{outline:3px solid #E8A200;outline-offset:2px}
+  main:focus{outline:none}
+  .small a{display:inline-block;min-height:24px;line-height:24px}
+  .lang button{min-height:24px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">İçeriğe geç</a>
+<div class="wrap">
+  <header class="top">
+    <h1>HAS_PrepperDisk · <span data-t="title"></span></h1>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <select id="theme" class="theme" aria-label="Tema / Theme"><option value="system" data-t="tSystem"></option><option value="dark" data-t="tDark"></option><option value="light" data-t="tLight"></option></select>
+      <button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+  <div class="small"><a href="/home/" data-t="home"></a> <span id="who"></span></div>
+  <main id="main" tabindex="-1">
+  <div id="err" class="err" role="alert" hidden></div>
+
+  <form id="setup" class="box" hidden>
+    <h2 data-t="setup"></h2>
+    <p class="small" data-t="setupHelp" data-html></p>
+    <label><span data-t="code"></span><input name="code" autocomplete="off" required></label>
+    <label><span data-t="user"></span><input name="user" autocomplete="username" required></label>
+    <label><span data-t="newPassword"></span><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label><span data-t="repeat"></span><input name="password2" type="password" autocomplete="new-password" minlength="10" required></label>
+    <button data-t="create"></button>
+  </form>
+
+  <form id="login" class="box" hidden>
+    <h2 data-t="login"></h2>
+    <label><span data-t="user"></span><input name="user" autocomplete="username" required></label>
+    <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
+    <button data-t="login"></button>
+    <p class="small" data-t="forgot" data-html></p>
+  </form>
+
+  <div id="panel" hidden>
+    <h2 data-t="status"></h2>
+    <table><tbody id="stat"></tbody></table>
+
+    <h2 data-t="services"></h2>
+    <table><thead><tr><th data-t="service"></th><th data-t="state"></th></tr></thead><tbody id="svc"></tbody></table>
+
+    <h2 data-t="content"></h2>
+    <div class="bar">
+      <button id="dl" data-t="download"></button>
+      <button id="verifySel" data-t="verifySel"></button>
+      <button id="verify" data-t="verify"></button>
+      <button id="delSel" class="danger" data-t="delSel"></button>
+      <span class="small" data-t="contentHelp" data-html></span>
+    </div>
+    <!-- Dile göre gruplu tablolar (Türkçe, İngilizce, ...) / tables grouped by language -->
+    <div id="content"></div>
+
+    <h2 data-t="job"></h2>
+    <div class="bar"><span id="jobname" class="small" aria-live="polite">—</span><button id="stop" data-t="stop" hidden></button></div>
+    <pre id="log" tabindex="0" data-title="jobLog"></pre>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastClose" data-title="close">×</button></div>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <form method="dialog" id="confirmForm">
+    <h2 id="confirmTitle" data-t="delTitle"></h2>
+    <div class="in">
+      <p><span id="confirmQ" data-t="delQuestion"></span> <b id="confirmFile"></b></p>
+      <p class="small" data-t="delHelp"></p>
+      <label><span data-t="password"></span><input id="confirmPw" type="password" autocomplete="current-password" required></label>
+      <div id="confirmErr" class="err" role="alert" hidden></div>
+      <div class="btns"><button type="button" id="confirmCancel" data-t="cancel"></button><button class="danger" id="confirmOk" data-t="del"></button></div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* Metinler: yeni dil eklemek için T'ye bir anahtar daha ekleyin. Sunucu hataları error_code (sabit İngilizce kod) + message (İngilizce açıklama) ile gelir; metin errors'tan.
+   Texts: add another key to T for a new language. Server errors carry error_code (fixed English code) + message (English text); the shown text comes from errors. */
+/* Metinler www/home/has.js'de (bölüm "admin"); nginx /home/has.js'i sunar.
+   Texts are in www/home/has.js (section "admin"); nginx serves /home/has.js. */
+const t = k => HAS.t("admin." + k);
+/* Alt anahtar yoksa null / null when the sub key does not exist */
+const tOpt = k => { const v = HAS.t("admin." + k); return v === "admin." + k ? null : v; };
+/* Hata kodu → seçili dildeki metin / error code → text in the selected language */
+const errText = (code, extra) => (tOpt("errors." + code) || (extra && extra.message) || code).replace("{wait}", (extra && extra.wait) || "");
+
+function applyLang(){
+  HAS.apply("admin");
+  if (!$("log").dataset.used) $("log").textContent = t("noJob");
+}
+document.addEventListener("has-lang", () => { applyLang(); start(); });
+
+const P = location.pathname.replace(/\/+$/, "");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const gb = n => (n / 1024 / 1024 / 1024).toFixed(1) + " GB";
+const mb = n => n >= 1024**3 ? gb(n) : (n / 1024 / 1024).toFixed(0) + " MB";
+
+function showErr(msg){ const e = $("err"); e.textContent = msg || ""; e.hidden = !msg; }
+
+/* İçerik dile göre gruplanır: önce Türkçe, İngilizce, çok dilli; sonra diğer kodlar; dil kodu olmayanlar en sonda.
+   Content is grouped by language: Turkish, English, multilingual first; then other codes; no code last. */
+const LANG_ORDER = ["tr", "en", "mul"];
+function groups(items){
+  const m = new Map();
+  for (const c of items) { const k = c.lang || ""; if (!m.has(k)) m.set(k, []); m.get(k).push(c); }
+  const rank = k => { const i = LANG_ORDER.indexOf(k); return i >= 0 ? i : (k ? 10 : 99); };
+  return [...m.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
+}
+const langName = k => (k && tOpt("langs." + k)) || (k ? k.toUpperCase() : t("otherLang"));
+/* Uzun ZIM adları _ ve . sonrasında satır kırar / long ZIM names wrap after _ and . */
+const brk = s => esc(s).replace(/([_.])/g, "$1<wbr>");
+const selected = () => [...document.querySelectorAll("#content input[data-prefix]:checked")];
+/* İşi başlatılan ya da silinen öğelerin seçimi kalkar (grup kutusu da güncellenir); yanlışlıkla yeniden indirilmez.
+   Items whose job started or that were deleted are unselected (the group box follows); no accidental re-download. */
+function unselect(keep){
+  for (const i of selected()) if (!keep(i)) { i.checked = false; i.dispatchEvent(new Event("change")); }
+}
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const r = await fetch(P + "/api/" + path, {credentials:"same-origin", ...opt});
+  const d = await r.json().catch(() => ({}));
+  // Oturum düştüyse (süre doldu, şifre değişti) giriş ekranına dön / expired session (timeout, password change): back to the login form
+  if (r.status === 401 && d.error_code === "login_required" && path !== "session") { clearTimeout(timer); start(); }
+  if (!r.ok) throw new Error(d.error_code ? errText(d.error_code, d) : (d.message || "HTTP " + r.status));
+  return d;
+}
+
+function form(id){ return Object.fromEntries(new FormData($(id))); }
+
+async function start(){
+  showErr("");
+  const s = await api("session");
+  $("setup").hidden = !s.setup;
+  $("login").hidden = s.setup || !!s.user;
+  if (!s.user) $("panel").hidden = true;
+  $("who").innerHTML = s.user ? `· ${esc(s.user)} · <a href="#" id="out">${t("logout")}</a>` : "";
+  // Panel ilk veriler gelince açılır; boş tablolar dolarken sayfa kaymaz.
+  // The panel shows once the first data is in; the page does not jump while empty tables fill.
+  if (s.user) { $("out").onclick = async e => { e.preventDefault(); await api("logout", {}); start(); }; await refresh(); $("panel").hidden = false; }
+}
+
+$("setup").onsubmit = async e => {
+  e.preventDefault();
+  const f = form("setup");
+  if (f.password !== f.password2) return showErr(t("mismatch"));
+  try { await api("setup", {code:f.code, user:f.user, password:f.password}); start(); } catch(x){ showErr(x.message); }
+};
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try { await api("login", form("login")); start(); } catch(x){ showErr(x.message); }
+};
+
+let timer = null, wasRunning = false;
+async function refresh(){
+  try {
+    const d = await api("status");
+    const free = d.disk.free || 0, total = d.disk.total || 0;
+    // Her servis ayrı satır (scripts/services.d modülleri) / one row per service (scripts/services.d modules)
+    const sv = d.services && d.services.services || {};
+    const svcRows = Object.entries(sv).map(([k, v]) => {
+      const o = typeof v === "object" ? v : {installed: !!v};
+      const label = (o.label && (o.label[HAS.lang] || o.label.tr)) || k;
+      const name = o.installed && o.url ? `<a href="${esc(o.url)}">${esc(label)}</a>` : esc(label);
+      return `<tr><td>${name}<div class="small">${esc(k)}</div></td><td class="${o.installed ? "ok" : "small"}">${o.installed ? t("installed") : t("notInstalled")}</td></tr>`;
+    }).join("") || `<tr><td colspan="2" class="small">—</td></tr>`;
+    $("stat").innerHTML = `
+      <tr><th>${t("disk")}</th><td>${gb(total - free)} ${t("used")}, <b>${gb(free)}</b> ${t("free")} (${t("total")} ${gb(total)})</td></tr>
+      <tr><th>ZIM</th><td>${d.zims.length} ${t("files")}, ${mb(d.zims.reduce((a,z) => a + z.size, 0))}</td></tr>
+      <tr><th>${t("checked")}</th><td class="small">${esc(new Date(d.checked).toLocaleString(HAS.locale))}</td></tr>`;
+    $("svc").innerHTML = svcRows;
+    // Dile göre gruplu tablolar; seçimler yenilemede korunur, gruplar arası birlikte seçilebilir.
+    // Tables grouped by language; selections survive a refresh and can span groups.
+    const keep = new Set(selected().map(i => i.dataset.prefix));
+    $("content").innerHTML = groups(d.content).map(([k, items]) => `
+      <h3 class="grp"><label title="${esc(t("selectGroup"))}"><input type="checkbox" data-group="${esc(k)}" aria-label="${esc(t("selectGroup"))}"> ${esc(langName(k))}</label>
+        <span class="small">${items.filter(c => c.installed).length}/${items.length} ${t("onDeviceCount")}</span></h3>
+      <table class="ct"><thead><tr><th class="c-chk"></th><th class="c-item">${t("item")}</th><th class="hide-s">${t("note")}</th><th class="c-dev">${t("onDevice")}</th><th class="c-act"></th></tr></thead><tbody>
+      ${items.map(c => `<tr>
+        <td><input type="checkbox" aria-label="${esc(c.prefix)}" data-prefix="${esc(c.prefix)}" data-file="${esc(c.installed || "")}"${keep.has(c.prefix) ? " checked" : ""}></td>
+        <td><b>${brk(c.prefix)}</b><div class="small">${esc(c.folder)}${c.latestSize ? ` · ${t("latest")}: ${mb(c.latestSize)}` : ""}</div>${c.installed && c.latest && c.latest !== c.installed ? `<div class="small newver">${t("newVersion")}: ${brk(c.latest)}</div>` : ""}${c.note ? `<div class="small note-s">${esc(c.note)}</div>` : ""}</td>
+        <td class="hide-s small">${esc(c.note)}</td>
+        <td>${c.installed ? `<span class="ok">${brk(c.installed)}</span><div class="small">${mb(c.size)}</div>` : `<span class="small">${t("no")}</span>`}<div class="small jobst" data-jobst="${esc(c.prefix)}" hidden></div></td>
+        <td>${c.installed ? `<button data-del="${esc(c.installed)}">${t("del")}</button>` : ""}</td></tr>`).join("")}
+      </tbody></table>`).join("");
+    for (const g of document.querySelectorAll("#content input[data-group]")) {
+      const boxes = [...g.closest("h3").nextElementSibling.querySelectorAll("input[data-prefix]")];
+      const sync = () => { g.checked = boxes.every(x => x.checked); g.indeterminate = !g.checked && boxes.some(x => x.checked); };
+      g.onchange = () => { for (const x of boxes) x.checked = g.checked; g.indeterminate = false; };
+      for (const x of boxes) x.addEventListener("change", sync);
+      sync();
+    }
+    for (const b of document.querySelectorAll("button[data-del]")) b.onclick = () => remove(b.dataset.del);
+  } catch(x){ showErr(x.message); }
+  job();
+}
+
+async function job(){
+  try {
+    const j = await api("job");
+    const state = j.running ? t("running") : (j.exitCode === 0 ? t("done") : `${t("error")} (${j.exitCode})`);
+    $("jobname").textContent = j.name ? `${tOpt("jobs." + j.name) || j.name}: ${state}` : "—";
+    $("stop").hidden = !j.running;
+    markRows(j);
+    if (j.lines && j.lines.length) { const l = $("log"); l.dataset.used = "1"; l.textContent = j.lines.join("\n"); l.scrollTop = l.scrollHeight; }
+    clearTimeout(timer);
+    if (j.running) timer = setTimeout(job, 2000);
+    else if (wasRunning) {
+      setTimeout(refresh, 500);
+      // İndirme ya da doğrulama bitince bildirim (sayfa iş sırasında açıldıysa da) / a notice when a download or verify ends
+      if (j.name === "download" || j.name === "verify") {
+        const name = tOpt("jobs." + j.name) || j.name;
+        if (j.exitCode === 0) toast(t("jobDone").replace("{job}", name), "ok");
+        else toast(t("jobFailed").replace("{job}", name).replace("{code}", j.exitCode), "err");
+      }
+    }
+    wasRunning = j.running;
+  } catch(x){ showErr(x.message); }
+}
+
+/* İndirme sürerken içerik satırlarında durum: sırada, indiriliyor (yüzdeyle), indirildi, indirilemedi.
+   İşin kapsadığı ön ekler sunucudan (job.items), durum işin çıktı satırlarından.
+   Row status during a download: queued, downloading (with percent), downloaded, failed.
+   The prefixes come from the server (job.items), the status from the job's output lines. */
+function markRows(j){
+  const items = j.name === "download" && j.items ? j.items : [];
+  const lines = j.lines || [];
+  const lastStart = [...lines].reverse().find(l => l.startsWith(">> ") && l.includes(".zim")) || "";
+  const pct = ((lines[lines.length - 1] || "").match(/(\d+(?:[.,]\d+)?)%\s*$/) || [])[1];
+  for (const el of document.querySelectorAll("[data-jobst]")) {
+    const p = el.dataset.jobst;
+    const mine = l => l.includes(" " + p + "_") || l.includes(" " + p + " ");
+    let s = "", bad = false;
+    if (items.includes(p)) {
+      const own = lines.filter(mine), last = own[own.length - 1] || "";
+      if (last.startsWith("!! ")) { s = t("rowFailed"); bad = true; }
+      else if (!j.running) s = "";
+      else if (/^(OK|==) /.test(last)) s = t("rowDone");
+      else if (own.some(l => l.startsWith(">> "))) s = t("rowDownloading") + (pct && mine(lastStart) ? ` ${pct}%` : "");
+      else s = t("rowQueued");
+    }
+    el.textContent = s;
+    el.hidden = !s;
+    el.classList.toggle("bad", bad);
+  }
+}
+
+let toastTimer = null;
+function toast(msg, kind){
+  const el = $("toast");
+  el.className = "toast " + (kind || "");
+  $("toastMsg").textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, kind === "err" ? 20000 : 8000);
+}
+$("toastClose").onclick = () => { clearTimeout(toastTimer); $("toast").hidden = true; };
+
+$("dl").onclick = async () => {
+  const sel = selected().map(i => i.dataset.prefix);
+  if (!sel.length) return showErr(t("choose"));
+  try { showErr(""); await api("download", {prefixes: sel}); unselect(i => !sel.includes(i.dataset.prefix)); toast(t("dlStarted").replace("{n}", sel.length), "info"); job(); } catch(x){ showErr(x.message); }
+};
+/* Seçilenlerden yalnız cihazda olanlar doğrulanır / only the selected items on the device are verified */
+$("verifySel").onclick = async () => {
+  const files = selected().map(i => i.dataset.file).filter(Boolean);
+  if (!files.length) return showErr(t("chooseVerify"));
+  try { showErr(""); await api("verify", {files}); job(); } catch(x){ showErr(x.message); }
+};
+$("verify").onclick = async () => { try { showErr(""); await api("verify", {}); job(); } catch(x){ showErr(x.message); } };
+$("stop").onclick = async () => { try { await api("job/stop", {}); job(); } catch(x){ showErr(x.message); } };
+/* Silme: sayfa içi pencere, şifre sunucuda doğrulanır; şifre alanı her açılışta ve işten sonra temizlenir.
+   Tek dosya (satırdaki Sil) ya da seçilenler (Seçilenleri sil); seçilenlerden yalnız cihazda olanlar silinir.
+   Delete: in-page dialog, the password is checked on the server; the field is cleared on open and after use.
+   One file (the row's Delete) or the selection (Delete selected); only the selected items on the device are deleted. */
+let pending = null;
+$("delSel").onclick = () => {
+  const files = selected().map(i => i.dataset.file).filter(Boolean);
+  if (!files.length) return showErr(t("chooseDelete"));
+  showErr("");
+  remove(files);
+};
+function remove(files){
+  pending = [].concat(files);
+  const q = $("confirmQ");
+  q.dataset.t = pending.length > 1 ? "delQuestionMany" : "delQuestion";
+  q.textContent = t(q.dataset.t);
+  $("confirmFile").textContent = pending.join("\n");
+  $("confirmPw").value = "";
+  $("confirmErr").hidden = true;
+  $("confirm").showModal();
+  $("confirmPw").focus();
+}
+$("confirmCancel").onclick = () => { $("confirmPw").value = ""; $("confirm").close(); };
+$("confirm").addEventListener("close", () => { $("confirmPw").value = ""; pending = null; });
+$("confirmForm").onsubmit = async e => {
+  e.preventDefault();
+  const pw = $("confirmPw").value;
+  if (!pending || !pw) return;
+  $("confirmOk").disabled = true;
+  try {
+    const done = pending;
+    await api("delete", {files: done, password: pw});
+    unselect(i => !done.includes(i.dataset.file));
+    $("confirm").close();
+    showErr("");
+    refresh();
+  } catch(x){
+    $("confirmPw").value = "";
+    const er = $("confirmErr"); er.textContent = x.message; er.hidden = false;
+  } finally { $("confirmOk").disabled = false; }
+};
+
+$("theme").value = document.documentElement.dataset.themeChoice || "system";
+$("theme").onchange = () => hasTheme($("theme").value);
+applyLang();
+start().catch(x => showErr(x.message));
+</script>
+</body>
+</html>

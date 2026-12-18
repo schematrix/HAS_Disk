@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAS_PrepperDisk :: Ana Sayfa</title>
+<meta name="description" content="Çevrimdışı kitaplık: ansiklopedi, sağlık, hayatta kalma ve tamir rehberleri / Offline library: encyclopedia, health, survival and repair guides">
+<link rel="icon" href="data:,">
+<script src="/home/has.js"></script>
 <style>
   body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:11px}
   a{color:#006699;text-decoration:none}
@@ -21,6 +24,10 @@
   .navlinks a{margin-left:10px}
   .navlinks a::before{content:"» ";color:#999;font-weight:normal}
   .navlinks a.acil{color:#B00000}
+  select.theme{font:11px Verdana,sans-serif;margin-left:10px;vertical-align:middle}
+  .lang{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+  .lang button{font:bold 11px Verdana,sans-serif;min-height:24px;min-width:28px;padding:1px 6px;border:1px solid #7F9DB9;background:#FAFAFA;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:#006699;color:#fff;border-color:#006699}
 
   .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
   .small{font-size:10px;color:#444}
@@ -40,7 +47,7 @@
   .fname{font-size:12px;font-weight:bold}
   .fdesc{font-size:11px;color:#222;margin-top:2px}
   .fmod{font-size:10px;color:#666;margin-top:3px}
-  .off .fname{color:#777}
+  .off .fname{color:#595959}
 
   /* klasör ikonları */
   .fold{display:inline-block;position:relative;width:22px;height:16px;margin-top:4px;
@@ -85,59 +92,100 @@
     .search input[type=text]{width:100%;box-sizing:border-box;margin:4px 0}
     .copy{font-size:12px}
   }
+
+  /* Karanlık tema: cihaz ayarına uyar, kontrast dengeli (zemin #1b1f23, kart #23292f, metin #e6e6e6).
+     Dark theme: follows the device setting, balanced contrast. */
+  /* Koyu tema (data-theme="dark", başta seçilir) / dark theme */
+  html[data-theme="dark"] body{background:#1b1f23;color:#e6e6e6}
+  html[data-theme="dark"] a{color:#7cc4ee}
+  html[data-theme="dark"] a:hover{color:#ffb070}
+  html[data-theme="dark"] .bodyline{background:#23292f;border-color:#3a444d}
+  html[data-theme="dark"] .logo{color:#7cc4ee}
+  html[data-theme="dark"] .logo span{color:#ffb070}
+  html[data-theme="dark"] .slogan,html[data-theme="dark"] .small,html[data-theme="dark"] .copy,html[data-theme="dark"] .fmod{color:#a8b3bd}
+  html[data-theme="dark"] .navlinks a::before{color:#6b7780}
+  html[data-theme="dark"] .navlinks a.acil{color:#ff7b7b}
+  html[data-theme="dark"] table.forumline{background:#23292f;border-color:#2f6f96}
+  html[data-theme="dark"] .forumline th{background:linear-gradient(#2c5d7f,#1f4a68);color:#ffc078}
+  html[data-theme="dark"] .forumline td{border-color:#1b1f23}
+  html[data-theme="dark"] td.cat{background:linear-gradient(#2e3740,#262d34);color:#e6e6e6}
+  html[data-theme="dark"] td.cat a{color:#7cc4ee}
+  html[data-theme="dark"] td.row1{background:#2a3138}
+  html[data-theme="dark"] td.row2{background:#262d34}
+  html[data-theme="dark"] td.row3{background:#222930}
+  html[data-theme="dark"] td.src{background:#262d34;color:#a8b3bd}
+  html[data-theme="dark"] .fdesc{color:#c9d1d8}
+  html[data-theme="dark"] .off .fname{color:#a8b3bd}
+  html[data-theme="dark"] .search td{background:#2a3138}
+  html[data-theme="dark"] .search input[type=text],html[data-theme="dark"] .search select{background:#1b1f23;color:#e6e6e6;border-color:#4a5a66}
+  html[data-theme="dark"] .btn{background:#2f3841;color:#e6e6e6;border-color:#6b7780}
+  html[data-theme="dark"] .btn:hover{background:#3a4652}
+  html[data-theme="dark"] #disk td{color:#ff7b7b}
+  html[data-theme="dark"] .lang button{background:#2f3841;color:#e6e6e6;border-color:#6b7780}
+  html[data-theme="dark"] .lang button[aria-pressed="true"]{background:#7cc4ee;color:#151a1e;border-color:#7cc4ee}
+
+
+  /* Erişilebilirlik: içeriğe atla bağlantısı ve klavye odağı / accessibility: skip link and keyboard focus */
+  .skip{position:absolute;left:-9999px;top:0;z-index:1000;background:#000;color:#fff;padding:10px 14px;font-weight:bold}
+  .skip:focus{left:8px;top:8px}
+  :focus-visible{outline:3px solid #E8A200;outline-offset:2px}
+  main:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-t="skip">İçeriğe geç</a>
 <div class="wrap"><div class="bodyline">
 
-  <div class="top">
+  <header class="top">
     <div>
       <div class="logo">HAS_<span>Prepper</span>Disk</div>
-      <div class="slogan">Çevrimdışı bilgi arşivi &mdash; internet olmasa da açık</div>
+      <div class="slogan" data-t="slogan">Çevrimdışı bilgi arşivi — internet olmasa da açık</div>
     </div>
-    <div class="navlinks">
-      <a href="/home/acil.html" class="acil">Acil Durum</a><a href="/kiwix/">Kütüphane</a><a href="/maps">Haritalar</a><a href="/admin">Yönetim</a>
-    </div>
-  </div>
+    <nav class="navlinks" data-title="menu">
+      <a href="/home/acil.html" class="acil" data-t="emergency">Acil Durum</a><a href="/home/reader.html#library" data-service="kiwix" data-t="library">Kütüphane</a><a href="/maps" data-service="maps" data-t="maps">Haritalar</a><a href="/admin" data-service="has-admin iiab-admin" data-t="admin">Yönetim</a> <select class="theme" aria-label="Tema / Theme"><option value="system" data-t="tSystem">Tema: Sistem</option><option value="dark" data-t="tDark">Tema: Koyu</option><option value="light" data-t="tLight">Tema: Açık</option></select><span class="lang" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button></span>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
 
   <table class="forumline search"><tr><td>
     <form id="search">
-      <b>Ara:</b>
-      <input type="text" id="q" placeholder="ilk yardım, su arıtma...">
-      <select id="book"></select>
-      <input type="submit" class="btn" value="Git">
+      <b data-t="search">Ara:</b>
+      <input type="text" id="q" placeholder="ilk yardım, su arıtma..." data-tp="ph">
+      <select id="book" aria-label="Kaynak / Source"></select>
+      <input type="submit" class="btn" value="Git" data-tv="go">
     </form>
   </td></tr></table>
 
-  <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a></div>
+  <div class="crumb"><a href="/home" data-t="crumb">HAS_PrepperDisk Ana Sayfa</a></div>
   <div class="small" style="margin:0 2px 6px" id="now"></div>
-  <table class="forumline" id="disk" hidden><tr><th>Disk ve güç uyarısı</th></tr></table>
+  <table class="forumline" id="disk" role="alert" hidden><tr><th data-t="diskWarn">Disk ve güç uyarısı</th></tr></table>
 
   <div class="scroll">
   <table class="forumline" id="forums">
     <tr>
-      <th colspan="2">Bölüm</th>
-      <th class="hide-s" width="60">Dil</th>
-      <th width="80">Boyut</th>
-      <th class="hide-s" width="150">Durum</th>
+      <th colspan="2" data-t="section">Bölüm</th>
+      <th class="hide-s" width="60" data-t="lang">Dil</th>
+      <th width="80" data-t="size">Boyut</th>
+      <th class="hide-s" width="150" data-t="status">Durum</th>
     </tr>
   </table>
   </div>
 
   <div class="legend small">
-    <span><i class="fold"></i> Hazır</span>
-    <span><i class="fold gray"></i> Henüz yüklenmedi</span>
+    <span><i class="fold" aria-hidden="true"></i> <span data-t="ready">Hazır</span></span>
+    <span><i class="fold gray" aria-hidden="true"></i> <span data-t="notYet">Henüz yüklenmedi</span></span>
   </div>
 
   <table class="forumline">
-    <tr><td class="cat">Sistem bilgisi</td></tr>
+    <tr><td class="cat" data-t="sysInfo">Sistem bilgisi</td></tr>
     <tr><td class="row1" id="stats"></td></tr>
   </table>
 
-  <div class="copy">
-    HAS_PrepperDisk &copy; 2026 &middot; Raspberry Pi 5 üzerinde çalışır<br>
-    İçerikler: Wikipedia, OpenStreetMap, Kolibri &mdash; ilgili lisanslar altında
-  </div>
+  </main>
+  <footer class="copy">
+    HAS_PrepperDisk &copy; 2026 &middot; <span data-t="runsOn">Raspberry Pi 5 üzerinde çalışır</span><br>
+    <span data-t="contents">İçerikler: Wikipedia, OpenStreetMap, Kolibri — ilgili lisanslar altında</span>
+  </footer>
 
 </div></div>
 
@@ -146,54 +194,66 @@
    zim: Kiwix dosya adının tarihsiz başı. Sayfa, cihazda hangi sürümün
         yüklü olduğunu Kiwix kataloğundan kendisi bulur.
    url: zim olmayan servisler için sabit adres.
+   service: services.json'daki ad (scripts/services.d/<ad>.sh modülü); kurulu değilse "henüz yüklenmedi".
    Cihazda bulunamayan ZIM'ler gri klasörle "henüz yüklenmedi" görünür. */
 const CATS = [
-  { title:"Ansiklopedi", items:[
-    { name:"Vikipedi (Türkçe)", desc:"Türkçe Vikipedi'nin resimli tam kopyası.", lang:"TR", size:"~9 GB", zim:"wikipedia_tr_all_maxi", search:true },
-    { name:"Wikipedia (English)", desc:"Tüm İngilizce Wikipedia, resimleriyle birlikte.", lang:"EN", size:"~120 GB", zim:"wikipedia_en_all_maxi", search:true },
+  { title:{tr:"Ansiklopedi", en:"Encyclopedia"}, items:[
+    { name:{tr:"Vikipedi (Türkçe)", en:"Wikipedia (Turkish)"}, desc:{tr:"Türkçe Vikipedi'nin resimli tam kopyası.", en:"The full Turkish Wikipedia with images."}, lang:"TR", size:"~9 GB", zim:"wikipedia_tr_all_maxi" },
+    { name:"Wikipedia (English)", desc:{tr:"Tüm İngilizce Wikipedia, resimleriyle birlikte.", en:"All of the English Wikipedia, with images."}, lang:"EN", size:"~120 GB", zim:"wikipedia_en_all_maxi" },
   ]},
-  { title:"Türkçe Kitaplık", items:[
-    { name:"Vikisözlük", desc:"Türkçe sözlük, köken bilgisi ve çeviriler.", lang:"TR", size:"~810 MB", zim:"wiktionary_tr_all", search:true },
-    { name:"Vikikitap", desc:"Açık ders kitapları ve el kitapları.", lang:"TR", size:"~27 MB", zim:"wikibooks_tr_all" },
-    { name:"Vikikaynak", desc:"Telifsiz metinler, kanunlar, klasikler.", lang:"TR", size:"~68 MB", zim:"wikisource_tr_all" },
-    { name:"Vikisöz", desc:"Özlü sözler ve alıntılar.", lang:"TR", size:"~59 MB", zim:"wikiquote_tr_all" },
-    { name:"iFixit (Türkçe)", desc:"Cihaz ve araç tamiri için Türkçe adım adım rehberler.", lang:"TR", size:"~3,6 GB", zim:"ifixit_tr_all", search:true },
-    { name:"PhET Simülasyonları", desc:"Fizik, kimya ve matematik etkileşimli deneyleri.", lang:"TR", size:"~107 MB", zim:"phet_tr_all" },
+  { title:{tr:"Türkçe Kitaplık", en:"Turkish Library"}, items:[
+    { name:{tr:"Vikisözlük", en:"Wiktionary (Turkish)"}, desc:{tr:"Türkçe sözlük, köken bilgisi ve çeviriler.", en:"Turkish dictionary, word origins and translations."}, lang:"TR", size:"~810 MB", zim:"wiktionary_tr_all" },
+    { name:{tr:"Vikikitap", en:"Wikibooks (Turkish)"}, desc:{tr:"Açık ders kitapları ve el kitapları.", en:"Open textbooks and handbooks."}, lang:"TR", size:"~27 MB", zim:"wikibooks_tr_all" },
+    { name:{tr:"Vikikaynak", en:"Wikisource (Turkish)"}, desc:{tr:"Telifsiz metinler, kanunlar, klasikler.", en:"Public-domain texts, laws, classics."}, lang:"TR", size:"~68 MB", zim:"wikisource_tr_all" },
+    { name:{tr:"Vikisöz", en:"Wikiquote (Turkish)"}, desc:{tr:"Özlü sözler ve alıntılar.", en:"Sayings and quotations."}, lang:"TR", size:"~59 MB", zim:"wikiquote_tr_all" },
+    { name:{tr:"iFixit (Türkçe)", en:"iFixit (Turkish)"}, desc:{tr:"Cihaz ve araç tamiri için Türkçe adım adım rehberler.", en:"Step-by-step repair guides for devices and vehicles, in Turkish."}, lang:"TR", size:"~3,6 GB", zim:"ifixit_tr_all" },
+    { name:{tr:"PhET Simülasyonları", en:"PhET Simulations"}, desc:{tr:"Fizik, kimya ve matematik etkileşimli deneyleri.", en:"Interactive physics, chemistry and maths experiments."}, lang:"TR", size:"~107 MB", zim:"phet_tr_all" },
   ]},
-  { title:"Haritalar ve Navigasyon", items:[
-    { name:"Dünya Haritası", desc:"Avrupa ve Orta Doğu sokak seviyesinde, dünyanın geri kalanı şehir seviyesinde.", lang:"—", size:"~40 GB", url:"/maps" },
+  { title:{tr:"Haritalar ve Navigasyon", en:"Maps and Navigation"}, items:[
+    { name:{tr:"Dünya Haritası", en:"World Map"}, desc:{tr:"Avrupa ve Orta Doğu sokak seviyesinde, dünyanın geri kalanı şehir seviyesinde.", en:"Street level for Europe and the Middle East, city level for the rest of the world."}, lang:"—", size:"—", url:"/maps", service:"maps" },
   ]},
-  { title:"Hayatta Kalma ve Hazırlık", items:[
-    { name:"Afet Sonrası Kitaplığı", desc:"Barınak, enerji, tarım ve yeniden yapılanma üzerine kitaplar.", lang:"EN", size:"~615 MB", zim:"zimgit-post-disaster_en", search:true },
-    { name:"Su Arıtma", desc:"İçme suyu bulma, arıtma ve saklama.", lang:"EN", size:"~20 MB", zim:"zimgit-water_en" },
-    { name:"Gıda Hazırlama ve Saklama", desc:"Konserve, kurutma ve uzun süreli gıda saklama.", lang:"EN", size:"~93 MB", zim:"zimgit-food-preparation_en" },
-    { name:"Düğümler Kitaplığı", desc:"Düğüm çeşitleri ve kullanım alanları.", lang:"EN", size:"~27 MB", zim:"zimgit-knots_en" },
-    { name:"Ready.gov", desc:"ABD resmi afet hazırlık rehberleri: deprem, sel, yangın.", lang:"EN", size:"~1,9 GB", zim:"ready.gov_en_all", search:true },
-    { name:"Low-tech Magazine", desc:"Elektriksiz ve düşük teknolojili pratik çözümler.", lang:"EN", size:"~670 MB", zim:"solar.lowtechmagazine.com_mul_all" },
-    { name:"Appropedia", desc:"Uygun teknoloji wiki'si: su, güneş enerjisi, tarım, barınak.", lang:"EN", size:"~580 MB", zim:"appropedia_en_all", search:true },
+  { title:{tr:"Hayatta Kalma ve Hazırlık", en:"Survival and Preparedness"}, items:[
+    { name:{tr:"Afet Sonrası Kitaplığı", en:"Post-Disaster Library"}, desc:{tr:"Barınak, enerji, tarım ve yeniden yapılanma üzerine kitaplar.", en:"Books on shelter, energy, farming and rebuilding."}, lang:"EN", size:"~615 MB", zim:"zimgit-post-disaster_en" },
+    { name:{tr:"Su Arıtma", en:"Water Treatment"}, desc:{tr:"İçme suyu bulma, arıtma ve saklama.", en:"Finding, treating and storing drinking water."}, lang:"EN", size:"~20 MB", zim:"zimgit-water_en" },
+    { name:{tr:"Gıda Hazırlama ve Saklama", en:"Food Preparation and Storage"}, desc:{tr:"Konserve, kurutma ve uzun süreli gıda saklama.", en:"Canning, drying and long-term food storage."}, lang:"EN", size:"~93 MB", zim:"zimgit-food-preparation_en" },
+    { name:{tr:"Düğümler Kitaplığı", en:"Knots Library"}, desc:{tr:"Düğüm çeşitleri ve kullanım alanları.", en:"Kinds of knots and what they are used for."}, lang:"EN", size:"~27 MB", zim:"zimgit-knots_en" },
+    { name:"Ready.gov", desc:{tr:"ABD resmi afet hazırlık rehberleri: deprem, sel, yangın.", en:"Official US disaster preparedness guides: earthquake, flood, fire."}, lang:"EN", size:"~1,9 GB", zim:"ready.gov_en_all" },
+    { name:"Low-tech Magazine", desc:{tr:"Elektriksiz ve düşük teknolojili pratik çözümler.", en:"Practical low-tech solutions, many without electricity."}, lang:"EN", size:"~670 MB", zim:"solar.lowtechmagazine.com_mul_all" },
+    { name:"Appropedia", desc:{tr:"Uygun teknoloji wiki'si: su, güneş enerjisi, tarım, barınak.", en:"Appropriate technology wiki: water, solar energy, farming, shelter."}, lang:"EN", size:"~580 MB", zim:"appropedia_en_all" },
   ]},
-  { title:"Sağlık ve İlk Yardım", items:[
-    { name:"WikiMed", desc:"Wikipedia'nın tıp maddeleri: hastalıklar, ilaçlar, anatomi.", lang:"EN", size:"~2 GB", zim:"wikipedia_en_medicine_maxi", search:true },
-    { name:"MDWiki", desc:"Doktorlar tarafından düzenlenen tıp ansiklopedisi.", lang:"EN", size:"~2 GB", zim:"mdwiki_en_all_maxi", search:true },
-    { name:"MedlinePlus", desc:"ABD Ulusal Tıp Kütüphanesi hasta bilgilendirme sayfaları.", lang:"EN", size:"~1,9 GB", zim:"medlineplus.gov_en_all", search:true },
-    { name:"Tıp Kitaplığı", desc:"Temel tıp ve sağlık kitapları.", lang:"EN", size:"~67 MB", zim:"zimgit-medicine_en" },
-    { name:"Askeri Sahra Tıbbı", desc:"Sahada travma ve yaralı bakımı (FAS).", lang:"EN", size:"~65 MB", zim:"irp.fas.org_en_military-medicine" },
-    { name:"NHS İlaç Rehberi", desc:"İlaçların kullanımı, dozları ve yan etkileri.", lang:"EN", size:"~15 MB", zim:"nhs.uk_en_medicines" },
+  { title:{tr:"Sağlık ve İlk Yardım", en:"Health and First Aid"}, items:[
+    { name:"WikiMed", desc:{tr:"Wikipedia'nın tıp maddeleri: hastalıklar, ilaçlar, anatomi.", en:"Wikipedia's medical articles: diseases, medicines, anatomy."}, lang:"EN", size:"~2 GB", zim:"wikipedia_en_medicine_maxi" },
+    { name:"MDWiki", desc:{tr:"Doktorlar tarafından düzenlenen tıp ansiklopedisi.", en:"A medical encyclopedia edited by doctors."}, lang:"EN", size:"~2 GB", zim:"mdwiki_en_all_maxi" },
+    { name:"MedlinePlus", desc:{tr:"ABD Ulusal Tıp Kütüphanesi hasta bilgilendirme sayfaları.", en:"Patient information pages of the US National Library of Medicine."}, lang:"EN", size:"~1,9 GB", zim:"medlineplus.gov_en_all" },
+    { name:{tr:"Tıp Kitaplığı", en:"Medical Library"}, desc:{tr:"Temel tıp ve sağlık kitapları.", en:"Basic medical and health books."}, lang:"EN", size:"~67 MB", zim:"zimgit-medicine_en" },
+    { name:{tr:"Askeri Sahra Tıbbı", en:"Military Field Medicine"}, desc:{tr:"Sahada travma ve yaralı bakımı (FAS).", en:"Trauma and casualty care in the field (FAS)."}, lang:"EN", size:"~65 MB", zim:"irp.fas.org_en_military-medicine" },
+    { name:{tr:"NHS İlaç Rehberi", en:"NHS Medicines A to Z"}, desc:{tr:"İlaçların kullanımı, dozları ve yan etkileri.", en:"How medicines are used, their doses and side effects."}, lang:"EN", size:"~15 MB", zim:"nhs.uk_en_medicines" },
   ]},
-  { title:"Tamir ve Beceriler", items:[
-    { name:"iFixit", desc:"Cihaz ve araç tamiri için adım adım rehberler.", lang:"EN", size:"~3 GB", zim:"ifixit_en_all", search:true },
-    { name:"Ev Tamiri (DIY)", desc:"Elektrik, tesisat ve yapı soruları.", lang:"EN", size:"—", zim:"diy.stackexchange.com_en_all" },
-    { name:"Bahçecilik", desc:"Sebze yetiştirme, toprak ve bitki hastalıkları.", lang:"EN", size:"—", zim:"gardening.stackexchange.com_en_all" },
-    { name:"Yemek Pişirme", desc:"Pişirme teknikleri ve gıda güvenliği.", lang:"EN", size:"—", zim:"cooking.stackexchange.com_en_all" },
-    { name:"Amatör Telsiz", desc:"Telsiz kurulumu, anten ve haberleşme.", lang:"EN", size:"—", zim:"ham.stackexchange.com_en_all" },
-    { name:"Araç Bakımı", desc:"Motor, fren ve araç arızaları.", lang:"EN", size:"—", zim:"mechanics.stackexchange.com_en_all" },
-    { name:"Doğa ve Kamp", desc:"Kamp, yürüyüş ve doğada hayatta kalma.", lang:"EN", size:"—", zim:"outdoors.stackexchange.com_en_all" },
-    { name:"Sürdürülebilirlik", desc:"Enerji, su ve kaynak tasarrufu.", lang:"EN", size:"—", zim:"sustainability.stackexchange.com_en_all" },
+  { title:{tr:"Tamir ve Beceriler", en:"Repair and Skills"}, items:[
+    { name:"iFixit", desc:{tr:"Cihaz ve araç tamiri için adım adım rehberler.", en:"Step-by-step repair guides for devices and vehicles."}, lang:"EN", size:"~3 GB", zim:"ifixit_en_all" },
+    { name:{tr:"Ev Tamiri (DIY)", en:"Home Improvement (DIY)"}, desc:{tr:"Elektrik, tesisat ve yapı soruları.", en:"Electrical, plumbing and building questions."}, lang:"EN", size:"—", zim:"diy.stackexchange.com_en_all" },
+    { name:{tr:"Bahçecilik", en:"Gardening"}, desc:{tr:"Sebze yetiştirme, toprak ve bitki hastalıkları.", en:"Growing vegetables, soil and plant diseases."}, lang:"EN", size:"—", zim:"gardening.stackexchange.com_en_all" },
+    { name:{tr:"Yemek Pişirme", en:"Cooking"}, desc:{tr:"Pişirme teknikleri ve gıda güvenliği.", en:"Cooking techniques and food safety."}, lang:"EN", size:"—", zim:"cooking.stackexchange.com_en_all" },
+    { name:{tr:"Amatör Telsiz", en:"Amateur Radio"}, desc:{tr:"Telsiz kurulumu, anten ve haberleşme.", en:"Radio setup, antennas and communication."}, lang:"EN", size:"—", zim:"ham.stackexchange.com_en_all" },
+    { name:{tr:"Araç Bakımı", en:"Vehicle Maintenance"}, desc:{tr:"Motor, fren ve araç arızaları.", en:"Engine, brake and vehicle faults."}, lang:"EN", size:"—", zim:"mechanics.stackexchange.com_en_all" },
+    { name:{tr:"Doğa ve Kamp", en:"Outdoors and Camping"}, desc:{tr:"Kamp, yürüyüş ve doğada hayatta kalma.", en:"Camping, hiking and survival in nature."}, lang:"EN", size:"—", zim:"outdoors.stackexchange.com_en_all" },
+    { name:{tr:"Sürdürülebilirlik", en:"Sustainability"}, desc:{tr:"Enerji, su ve kaynak tasarrufu.", en:"Saving energy, water and resources."}, lang:"EN", size:"—", zim:"sustainability.stackexchange.com_en_all" },
   ]},
-  { title:"Eğitim", items:[
-    { name:"Kolibri", desc:"Çevrimdışı dersler ve eğitim videoları.", lang:"—", size:"—", url:"/kolibri" },
+  { title:{tr:"Eğitim", en:"Education"}, items:[
+    { name:"Kolibri", desc:{tr:"Çevrimdışı dersler ve eğitim videoları.", en:"Offline lessons and educational videos."}, lang:"—", size:"—", url:"/kolibri", service:"kolibri" },
   ]},
 ];
+
+/* Metinler www/home/has.js'de (bölüm "home"); dil seçimi tüm HAS sayfalarında ortak.
+   Texts are in www/home/has.js (section "home"); the language choice is shared by all HAS pages. */
+const t = k => HAS.t("home." + k);
+/* Dile göre alan: {tr, en} ya da düz metin / a field per language: {tr, en} or plain text */
+const L = v => v && typeof v === "object" ? (v[HAS.lang] || v.tr) : v;
+const sizeText = s => HAS.lang === "en" ? s.replace(",", ".") : s;
+
+function applyLang(){ HAS.apply("home"); document.title = t("title"); }
+let loaded = null;
+document.addEventListener("has-lang", () => { applyLang(); showTime(); if (loaded) render(loaded[0], loaded[1]); });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -208,71 +268,117 @@ async function loadBooks(){
       if (!l) continue;
       const href = l.getAttribute("href");
       const title = (e.querySelector("title") || {}).textContent || "";
-      books.push({ id: href.split("/").filter(Boolean).pop(), href, title });
+      const id = href.split("/").filter(Boolean).pop();
+      // kiwix-serve 3.x /content/ sayfalarını yalnız kendi görüntüleyicisinin içinde açılmak üzere sunar
+      // (sandbox CSP): doğrudan açılınca bağlantılar çalışmaz. HAS okuyucusu (reader.html) içeriği çerçevede
+      // gösterir; üstte ana sayfa, kütüphane, kaynak seçimi, arama, rastgele makale.
+      // kiwix-serve 3.x serves /content/ pages to be shown inside its own viewer (sandbox CSP): opened
+      // directly, links do not work. The HAS reader (reader.html) shows it in a frame with home, library,
+      // source picker, search and random article on top.
+      const viewer = "/home/reader.html#" + id;
+      books.push({ id, href: viewer, title });
     }
     return books;
   }catch(e){ return null; }
 }
 
-function render(books){
+/* Kurulu servisler: scripts/services.sh sunucuda yazar. Dosya yoksa (eski kurulum) hepsi var sayılır.
+   Installed services, written on the server by scripts/services.sh. Without the file (older installs) all are assumed present. */
+async function loadServices(){
+  try{
+    const r = await fetch("/home/services.json", {cache:"no-store"});
+    return r.ok ? (await r.json()).services || null : null;
+  }catch(e){ return null; }
+}
+/* Servis kurulu mu: dosya ya da kayıt yoksa var sayılır (eski kurulum). / installed? assumed yes without the file or entry. */
+const svc = (services, name) => services && services[name];
+const has = (services, name) => {
+  if (!services || !name) return true;
+  const s = svc(services, name);
+  return s === undefined ? true : (typeof s === "object" ? s.installed !== false : s !== false);
+};
+
+function render(books, services){
+  const waiting = books === undefined;
+  // Dil değişince yeniden çizilir: önceki satırlar ve seçenekler silinir, seçim korunur.
+  // Redrawn when the language changes: old rows and options are removed, the selection is kept.
+  const table = document.getElementById("forums");
+  while (table.rows.length > 1) table.deleteRow(1);
+  // Üst menü: data-service'teki ilk kurulu servise bağlanır, hiçbiri yoksa gizlenir (ör. Yönetim: HAS paneli, yoksa IIAB paneli).
+  // Top menu: links to the first installed service in data-service, hidden if none (e.g. Admin: HAS panel, else IIAB console).
+  for (const a of document.querySelectorAll("a[data-service]")) {
+    const name = a.dataset.service.split(" ").find(n => has(services, n) && (!services || svc(services, n) !== undefined))
+      || (services ? null : a.dataset.service.split(" ")[0]);
+    if (!name) { a.hidden = true; continue; }
+    const s = svc(services, name);
+    if (s && typeof s === "object" && s.url) a.href = s.url;
+  }
   let html = "", ready = 0, total = 0;
   const used = new Set();
-  const sel = document.getElementById("book");
-  sel.add(new Option("Tüm kütüphane", ""));
+  const sel = document.getElementById("book"), keep = sel.value;
+  sel.length = 0;
+  sel.add(new Option(t("all"), ""));
   for (const c of CATS) {
-    html += `<tr><td class="cat" colspan="5">${esc(c.title)}</td></tr>`;
+    html += `<tr><td class="cat" colspan="5">${esc(L(c.title))}</td></tr>`;
     for (const i of c.items) {
       total++;
-      let url = i.url || null, status = i.url ? "Kurulu" : "Henüz yüklenmedi";
-      if (i.zim) {
-        if (books === null) { url = "/kiwix/"; status = "Kütüphaneden açın"; }
+      let url = i.url && has(services, i.service) ? i.url : null, status = url ? t("installed") : t("notYet");
+      if (waiting) { url = null; status = "…"; }
+      else if (i.zim) {
+        if (books === null) { url = "/kiwix/"; status = t("openLib"); }
         else {
           const b = books.filter(b => b.id.startsWith(i.zim + "_")).sort((a,z) => a.id < z.id ? 1 : -1)[0];
           if (b) {
             used.add(b.id);
             url = b.href;
             const v = b.id.match(/(\d{4})-(\d{2})[a-z]?$/);
-            status = v ? `${v[2]}/${v[1]} sürümü` : "Kurulu";
-            if (i.search) sel.add(new Option(i.name, b.id));
+            status = v ? t("edition")(v[2], v[1]) : t("installed");
+            sel.add(new Option(L(i.name), b.id));
           }
         }
       }
       if (url) ready++;
       const icon = !url ? "fold gray" : "fold";
-      const name = url ? `<a href="${esc(url)}" class="fname">${esc(i.name)}</a>` : `<span class="fname">${esc(i.name)}</span>`;
+      const name = url ? `<a href="${esc(url)}" class="fname">${esc(L(i.name))}</a>` : `<span class="fname">${esc(L(i.name))}</span>`;
       html += `<tr class="${url ? "" : "off"}">
-        <td class="row1 c" width="40"><i class="${icon}"></i></td>
-        <td class="row1">${name}<div class="fdesc">${esc(i.desc)}</div></td>
+        <td class="row1 c" width="40"><i class="${icon}" aria-hidden="true"></i></td>
+        <td class="row1">${name}<div class="fdesc">${esc(L(i.desc))}</div></td>
         <td class="row2 c hide-s">${esc(i.lang)}</td>
-        <td class="row2 c">${esc(i.size)}</td>
+        <td class="row2 c">${esc(exactSize(i.zim) || serviceSize(services, i.service) || sizeText(i.size))}</td>
         <td class="row3 hide-s small">${esc(status)}</td></tr>`;
     }
   }
   // Listede olmayan ama cihazda yüklü ZIM'ler / installed ZIMs not listed above
   const others = (books || []).filter(b => !used.has(b.id));
   if (others.length) {
-    html += `<tr><td class="cat" colspan="5">Diğer Kaynaklar</td></tr>`;
+    html += `<tr><td class="cat" colspan="5">${esc(t("others"))}</td></tr>`;
     for (const b of others) {
       total++; ready++;
+      // Listede olmayan kurulu kaynaklar da aramada seçilebilsin / installed sources not in the list are searchable too
+      sel.add(new Option(b.title || b.id, b.id));
       html += `<tr>
-        <td class="row1 c" width="40"><i class="fold"></i></td>
+        <td class="row1 c" width="40"><i class="fold" aria-hidden="true"></i></td>
         <td class="row1"><a href="${esc(b.href)}" class="fname">${esc(b.title || b.id)}</a><div class="fdesc">${esc(b.id)}</div></td>
         <td class="row2 c hide-s">—</td><td class="row2 c">—</td>
-        <td class="row3 hide-s small">Kurulu</td></tr>`;
+        <td class="row3 hide-s small">${esc(t("installed"))}</td></tr>`;
     }
   }
-  document.getElementById("forums").insertAdjacentHTML("beforeend", html);
-  document.getElementById("stats").innerHTML =
-    `Toplam <b>${total}</b> kaynak var, bunlardan <b>${ready}</b> tanesi kullanıma hazır.<br>
-     Bu sayfa internet bağlantısı olmadan çalışır.`;
+  table.insertAdjacentHTML("beforeend", html);
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  document.getElementById("stats").innerHTML = waiting ? "…" : t("stats")(total, ready);
 }
 
-/* Saat, telefonun değil Pi'nin saatidir: HTTP yanıtının Date başlığından okunur. */
+/* Saat, telefonun değil Pi'nin saatidir: HTTP yanıtının Date başlığından okunur.
+   The clock is the Pi's, not the phone's: read from the Date header of the HTTP response. */
+let serverDate = null;
+function showTime(){
+  if (!serverDate) return;
+  const loc = HAS.locale;
+  document.getElementById("now").textContent = `${t("serverTime")}: ${serverDate.toLocaleDateString(loc)} ${serverDate.toLocaleTimeString(loc, {hour:"2-digit", minute:"2-digit"})}`;
+}
 fetch(location.href, {method:"HEAD", cache:"no-store"}).then(r => {
   const d = new Date(r.headers.get("Date"));
-  if (isNaN(d)) return;
-  document.getElementById("now").textContent =
-    "Sunucu saati: " + d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  if (!isNaN(d)) { serverDate = d; showTime(); }
 }).catch(() => {});
 
 document.getElementById("search").addEventListener("submit", e => {
@@ -280,9 +386,11 @@ document.getElementById("search").addEventListener("submit", e => {
   const q = document.getElementById("q").value.trim();
   const book = document.getElementById("book").value;
   if (!q) return;
+  // Arama da Kiwix görüntüleyicisinde açılır; sonuçlardaki bağlantılar çalışır, üstte arama çubuğu olur.
+  // Search also opens in the Kiwix viewer, so result links work and the search bar is there.
   location.href = book
-    ? `/kiwix/search?books.name=${encodeURIComponent(book)}&pattern=${encodeURIComponent(q)}`
-    : `/kiwix/search?pattern=${encodeURIComponent(q)}`;
+    ? `/home/reader.html#search?books.name=${encodeURIComponent(book)}&pattern=${encodeURIComponent(q)}`
+    : `/home/reader.html#search?pattern=${encodeURIComponent(q)}`;
 });
 
 fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
@@ -292,7 +400,38 @@ fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).t
   box.hidden = false;
 }).catch(() => {});
 
-loadBooks().then(render);
+applyLang();
+/* Kesin boyutlar: Kiwix kataloğundan (scripts/catalog-sizes.sh → sizes.json); yoksa listedeki yaklaşık değer.
+   Exact sizes from the Kiwix catalog (scripts/catalog-sizes.sh → sizes.json); otherwise the approximate value above. */
+let sizes = {};
+function exactSize(zim){
+  if (!zim) return "";
+  const k = Object.keys(sizes).find(k => k === zim || k.startsWith(zim + "_"));
+  if (!k) return "";
+  return formatBytes(sizes[k].bytes);
+}
+function formatBytes(b){
+  const gb = b / 1024 ** 3, n = gb >= 1 ? gb : b / 1024 ** 2;
+  return n.toLocaleString(HAS.locale, {maximumFractionDigits: n >= 100 ? 0 : 1}) + (gb >= 1 ? " GB" : " MB");
+}
+/* Servisin diskteki boyutu (services.json, ör. harita) / a service's size on disk (services.json, e.g. the map) */
+function serviceSize(services, name){
+  const s = name && services && services[name];
+  if (!s || typeof s !== "object") return "";
+  // Kuruluysa ölçülen boyut, değilse belgeden yaklaşık boyut / measured when installed, else approximate from the docs
+  return s.bytes ? formatBytes(s.bytes) : s.typical ? "~" + formatBytes(s.typical) : "";
+}
+const loadSizes = () => fetch("/home/sizes.json", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).then(d => { sizes = d.items || {}; }).catch(() => {});
+/* Satırlar veri beklenmeden çizilir (durum "…"), veri gelince yerinde güncellenir: sayfa yüklenirken kaymaz.
+   Rows are drawn before the data arrives (status "…") and updated in place: the page does not jump while loading. */
+render(undefined, undefined);
+Promise.all([loadBooks(), loadServices(), loadSizes()]).then(([books, services]) => { loaded = [books, services]; render(books, services); });
+</script>
+<script>
+for (const s of document.querySelectorAll("select.theme")) {
+  s.value = document.documentElement.dataset.themeChoice || "system";
+  s.onchange = () => hasTheme(s.value);
+}
 </script>
 </body>
 </html>
