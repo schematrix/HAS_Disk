@@ -1,0 +1,39 @@
+name: HAS Fener
+
+on:
+  push:
+    branches: [main]
+    paths: [fener/**, scripts/fener.sh, tests/test_fener.py, www/home/**, .github/workflows/fener.yml]
+  pull_request:
+    paths: [fener/**, scripts/fener.sh, tests/test_fener.py, www/home/**, .github/workflows/fener.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Box service
+        run: python3 -m unittest discover -s tests -p test_fener.py
+      - name: Radio core and network simulation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmbedtls-dev libcjson-dev
+          cmake -S fener/benzetim -B build
+          cmake --build build -j4
+          ctest --test-dir build --output-on-failure
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build with ESP-IDF
+        run: |
+          git clone --depth 1 --branch 8.0.0 https://github.com/jgromes/RadioLib "$RUNNER_TEMP/RadioLib"
+          ./fener/yazilim/derle.sh "$RUNNER_TEMP/RadioLib" yazilim
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fener-yazilim
+          path: yazilim/

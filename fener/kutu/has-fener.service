@@ -1,0 +1,52 @@
+[Unit]
+Description=HAS_PrepperDisk: HAS Fener Kriz Masası / crisis board
+After=network.target systemd-modules-load.service
+# Yardım çağrıları buradan geçer: yeniden başlatmaktan asla vazgeçme / never give up restarting
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 -I -X utf8 /usr/local/lib/has-fener/fener.py sun
+EnvironmentFile=-/etc/default/has-fener
+Restart=always
+RestartSec=5
+
+# Geçici kullanıcı; yalnızca kendi klasörüne yazar / throwaway user, writes only to its own directory
+DynamicUser=yes
+SupplementaryGroups=dialout
+StateDirectory=has-fener
+StateDirectoryMode=0700
+UMask=0077
+
+# Yalnız seri aygıt sınıfı; hangisi (ttyUSB/ttyACM) kur'un yazdığı port.conf'ta. Aygıt numarası sabitlenmez,
+# yoksa kablo çıkıp takılınca erişilemez; hangi portun açılacağını FENER_SERI belirler.
+# Only the serial device class (port.conf, written by kur). No fixed minor number, so replugging
+# keeps working; FENER_SERI decides which port the program opens.
+DevicePolicy=closed
+
+# Yalnızca nginx ile, yalnızca localhost / talks only to nginx, only over localhost
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=192M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

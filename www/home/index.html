@@ -96,7 +96,7 @@
       <div class="slogan">Çevrimdışı bilgi arşivi &mdash; internet olmasa da açık</div>
     </div>
     <div class="navlinks">
-      <a href="/home/acil.html" class="acil">Acil Durum</a><a href="/kiwix/">Kütüphane</a><a href="/maps">Haritalar</a><a href="/admin">Yönetim</a>
+      <a href="/home/acil.html" class="acil">Acil Durum</a><a href="/home/masa.html" class="acil" id="masa" hidden>Kriz Masası</a><a href="/kiwix/">Kütüphane</a><a href="/maps">Haritalar</a><a href="/admin">Yönetim</a>
     </div>
   </div>
 
@@ -290,6 +290,11 @@ fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).t
   const box = document.getElementById("disk");
   for (const w of d.warnings) box.insertRow().insertCell().textContent = w;
   box.hidden = false;
+}).catch(() => {});
+
+// HAS Fener kuruluysa Kriz Masası bağlantısı / link to the crisis board when HAS Fener is installed
+fetch("/fener/api/durum", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && "surum" in d) document.getElementById("masa").hidden = false;
 }).catch(() => {});
 
 loadBooks().then(render);

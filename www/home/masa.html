@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kriz Masası</title>
+<style>
+  body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:12px;overflow-wrap:anywhere}
+  a{color:#006699}
+  a:hover{color:#DD6900}
+  .wrap{max-width:980px;margin:0 auto;padding:10px}
+  .bodyline{background:#fff;border:1px solid #98AAB1;padding:8px}
+  .logo{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:26px;font-weight:bold;color:#006699;letter-spacing:-1px;
+    text-shadow:1px 1px 0 #C7D0D7;padding:4px}
+  .logo span{color:#DD6900}
+  .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
+  [hidden]{display:none!important}
+
+  .banner{background:#B00000;color:#fff;font-weight:bold;font-size:14px;line-height:1.5;padding:10px;margin-bottom:8px;
+    position:sticky;top:0;z-index:2}
+  .not-saat{background:#FFF3D6;border:1px solid #DD6900;padding:6px 8px;margin-bottom:8px}
+
+  .kutu{border:1px solid #006699;background:#EFEFEF;margin-bottom:10px}
+  .baslik{background:linear-gradient(#EEF2F5,#C7D0D7);font-weight:bold;font-size:13px;letter-spacing:1px;padding:6px 8px;margin:0}
+  summary.baslik{cursor:pointer}
+  .ic{padding:8px}
+  .arac{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .kucuk{font-size:11px;color:#444;margin-top:3px}
+
+  input,select,textarea,button,.btn{font-family:Verdana,sans-serif;font-size:13px}
+  input,select,textarea{border:1px solid #7F9DB9;padding:6px;background:#fff;box-sizing:border-box;max-width:100%}
+  button,.btn{font-weight:bold;background:#FAFAFA;border:1px solid #000;padding:8px 10px;cursor:pointer;color:#000;
+    text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{background:#FFF3D6}
+  button:disabled{color:#999;border-color:#bbb;background:#eee;cursor:default}
+
+  .liste{display:flex;flex-direction:column}
+  .kart{border:1px solid #006699;background:#fff;margin:8px 0 0}
+  .kart .ust{background:linear-gradient(#3F7FAD,#006699);color:#fff;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 12px;
+    align-items:baseline}
+  .kart.acil{border:2px solid #B00000}
+  .kart.acil .ust{background:#B00000}
+  .kart.kapali .ust{background:#777}
+  .kart.taze{box-shadow:0 0 0 3px #FFA34F}
+  .tur{font-size:15px;font-weight:bold;text-transform:uppercase}
+  .yas{margin-left:auto}
+  .kart .ic div{margin-bottom:5px}
+  .rozet{background:#FFF3D6;border:1px solid #DD6900;padding:5px 6px;font-weight:bold}
+  .metin{font-size:14px}
+  .onay{font-weight:bold;color:#1B6B1B}
+  .onay.bekliyor{color:#9A4A00}
+  .mesajsatir{display:flex;gap:6px;align-items:center}
+  .mesajsatir input{flex:1;min-width:0}
+  .sayac.fazla{color:#B00000;font-weight:bold}
+  .dugmeler{display:flex;flex-wrap:wrap;gap:6px}
+  .dugmeler button{flex:1 1 auto}
+  .hata{color:#B00000;font-weight:bold}
+  .eski{opacity:.55}
+
+  .fener{padding:6px 8px;border-top:1px solid #fff;background:#DEE3E7}
+  .fener.sorunlu{background:#FBE3D6}
+  textarea{width:100%;min-height:52px}
+
+  .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
+  @media (max-width:640px){
+    body{font-size:14px}
+    .wrap{padding:4px}
+    .bodyline{padding:5px}
+    .logo{font-size:22px}
+    .kucuk{font-size:12px}
+    input,select,textarea,button,.btn{font-size:16px}
+  }
+  @media (min-width:800px){ .dugmeler button{flex:0 0 auto} }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bodyline">
+  <div class="logo">HAS_<span>Prepper</span>Disk</div>
+  <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Kriz Masası</div>
+  <noscript><div class="banner">Bu sayfa için JavaScript gerekli.</div></noscript>
+
+  <div class="banner" id="uyari" role="alert" hidden></div>
+  <div class="not-saat" id="saat" hidden></div>
+
+  <form class="kutu" id="giris" hidden>
+    <div class="baslik">Kriz Masası girişi</div>
+    <div class="ic">
+      <p>Bu ekranda isimler ve konumlar var; yalnız yardım ekibi içindir.</p>
+      <p><label>PIN (8 rakam)<br><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required></label></p>
+      <p><label>Adın (kimin ne yaptığı kaydı için, isteğe bağlı)<br><input id="kim" maxlength="30" autocomplete="name"></label></p>
+      <p><button type="submit">Gir</button></p>
+      <div class="hata" id="girishata"></div>
+    </div>
+  </form>
+
+  <div id="masa" hidden>
+    <div class="kutu"><div class="ic">
+      <div class="arac">
+        <button type="button" id="ses">Sesli uyarıyı aç</button>
+        <a class="btn" href="/fener/api/cagrilar.csv" download="cagrilar.csv">CSV indir</a>
+        <button type="button" id="cikis">Çıkış</button>
+        <select id="suz" aria-label="Süzgeç">
+          <option value="">Bütün çağrılar</option>
+          <option value="acil">Yalnız acil</option>
+          <option value="yeni">Görülmemiş</option>
+        </select>
+        <input id="ara" type="search" placeholder="Ara: ad, not, fener" aria-label="Ara">
+      </div>
+      <div class="kucuk" id="guncel"></div>
+    </div></div>
+
+    <div id="icerik">
+      <div class="kutu">
+        <h2 class="baslik" id="acikbaslik">Açık çağrılar</h2>
+        <div class="ic">
+          <div class="rozet" id="gizli" hidden></div>
+          <div id="bos" hidden>Açık çağrı yok.</div>
+          <div class="liste" id="acik"></div>
+        </div>
+      </div>
+
+      <details class="kutu">
+        <summary class="baslik" id="kapalibaslik">Tamamlanan çağrılar</summary>
+        <div class="ic"><div class="liste" id="kapali"></div></div>
+      </details>
+
+      <div class="kutu">
+        <h2 class="baslik">Duyuru (bütün fenerlerin sayfasında görünür)</h2>
+        <div class="ic">
+          <div id="yayinda" class="metin"></div>
+          <p><textarea id="duyurumetni" placeholder="Örn: Okul bahçesinde su dağıtımı var." aria-label="Duyuru metni"></textarea>
+            <span class="kucuk sayac" id="duyurusayac"></span></p>
+          <div class="arac"><button type="button" id="duyurugonder">Duyuruyu gönder</button>
+            <button type="button" id="duyurusil">Duyuruyu kaldır</button></div>
+          <div class="kucuk">Telsizle yayılır: uzak fenerlere ulaşması dakikalar sürebilir ve ulaştığı ayrıca doğrulanmaz.</div>
+          <div class="hata" id="duyuruhata"></div>
+        </div>
+      </div>
+
+      <div class="kutu">
+        <h2 class="baslik">Fenerler</h2>
+        <div id="fenerler"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copy">HAS_PrepperDisk &middot; HAS Fener &middot; Hayati tehlikede telefon çalışıyorsa: 112</div>
+</div></div>
+
+<script>
+"use strict";
+(function () {
+  var TUR = {1: "Enkaz altında", 2: "Yaralı var", 3: "Yangın", 4: "Su / gıda", 5: "Barınma", 6: "Güvendeyim", 7: "Acil düğme"};
+  var SIRA = {1: 0, 2: 1, 3: 2, 7: 3, 4: 4, 5: 5, 6: 6};   // aciliyet / urgency
+  var ASAMA = {1: "Kutuya ulaştı, henüz görülmedi", 2: "Görüldü", 3: "Ekip yola çıktı", 4: "Tamamlandı"};
+  var $ = function (id) { return document.getElementById(id); };
+  var kartlar = {}, bilinen = null, veri = null, alindi = 0, basarisiz = false;
+  var sesBaglam = null, zamanlayici = null, ucusta = false, tekrar = false;
+
+  function el(etiket, sinif, metin) {
+    var e = document.createElement(etiket);
+    if (sinif) e.className = sinif;
+    if (metin !== undefined) e.textContent = metin;
+    return e;
+  }
+  function yaz(e, metin) { if (e.textContent !== metin) e.textContent = metin; }
+  function goster(e, acik) { if (e.hidden === acik) e.hidden = !acik; }
+  function bayt(s) { return new TextEncoder().encode(s.trim()).length; }
+  function sure(sn) {
+    if (sn < 60) return "1 dk’dan az";
+    var dk = Math.floor(sn / 60);
+    if (dk < 60) return dk + " dk";
+    var sa = Math.floor(dk / 60);
+    if (sa < 48) return sa + " sa " + (dk % 60) + " dk";
+    return Math.floor(sa / 24) + " gün";
+  }
+  // Kutunun saatine göre; telefonun saati karışmasın / by the box's clock, not the phone's
+  function simdi() { return veri.simdi + (Date.now() - alindi) / 1000; }
+  function once(t) { return sure(Math.max(0, simdi() - t)) + " önce"; }
+  function konumBagi(e, enlem, boylam) {
+    var yer = enlem.toFixed(5) + "," + boylam.toFixed(5);
+    var a = el("a", "", "haritada aç (" + yer + ")");
+    a.href = "geo:" + yer + "?q=" + yer;
+    e.appendChild(a);
+  }
+
+  function istek(yol, govde) {
+    var durdur = new AbortController();
+    var sinir = setTimeout(function () { durdur.abort(); }, 8000);
+    var ayar = {cache: "no-store", signal: durdur.signal};
+    if (govde) {
+      ayar.method = "POST";
+      ayar.headers = {"Content-Type": "application/json"};
+      ayar.body = JSON.stringify(govde);
+    }
+    return fetch("/fener/api/" + yol, ayar).then(function (r) {
+      return r.json().then(function (j) {
+        clearTimeout(sinir);
+        if (!r.ok) { var h = new Error(j.hata || "Hata"); h.kod = r.status; throw h; }
+        return j;
+      });
+    }).catch(function (h) {
+      clearTimeout(sinir);
+      if (!h.kod) h = new Error("Kutuya ulaşılamadı. Yapılan işlem kaydedilmemiş olabilir.");
+      throw h;
+    });
+  }
+
+  /* ---------- yenileme / polling ---------- */
+  function yenile() {
+    if (ucusta) { tekrar = true; return; }
+    ucusta = true;
+    clearTimeout(zamanlayici);
+    istek("masa").then(function (j) {
+      veri = j;
+      alindi = Date.now();
+      basarisiz = false;
+      goster($("giris"), false);
+      goster($("masa"), true);
+      ciz();
+    }).catch(function (h) {
+      basarisiz = h.kod !== 401;
+      if (h.kod === 401) girisGoster();
+    }).then(function () {
+      ucusta = false;
+      bandi();
+      if (tekrar) { tekrar = false; yenile(); }
+      else if ($("giris").hidden) zamanlayici = setTimeout(yenile, 5000);
+    });
+  }
+
+  function girisGoster() {
+    veri = null;
+    bilinen = null;
+    kartlar = {};
+    $("acik").textContent = "";
+    $("kapali").textContent = "";
+    $("fenerler").textContent = "";
+    goster($("masa"), false);
+    goster($("giris"), true);
+    document.title = "Kriz Masası";
+  }
+
+  // Eski ekrana kimse güvenmesin / nobody should trust a stale board
+  function bandi() {
+    var metin = "";
+    var eski = veri && Date.now() - alindi > 12000;
+    if (eski) {
+      var sn = Math.round((Date.now() - alindi) / 1000);
+      metin = "KUTUYA ULAŞILAMIYOR. Bu ekran güncel DEĞİL (son güncelleme " + (sn < 60 ? sn + " sn" : sure(sn)) +
+        " önce). Kutunun açık ve aynı Wi-Fi’de olduğunu kontrol et.";
+    } else if (veri && !veri.seri) {
+      metin = "FENER BAĞLANTISI YOK: yeni çağrılar GELMİYOR, yaptığın değişiklikler fenerlere GİTMİYOR. " + veri.uyari;
+    } else if (!veri && basarisiz) {
+      metin = "KUTUYA ULAŞILAMIYOR: Kriz Masası servisi yanıt vermiyor. Çağrılar fenerlerde bekler.";
+    }
+    yaz($("uyari"), metin);
+    goster($("uyari"), !!metin);
+    $("icerik").classList.toggle("eski", !!eski);
+    if (veri) {
+      yaz($("guncel"), "Son güncelleme: " + Math.round((Date.now() - alindi) / 1000) + " sn önce");
+      var fark = Math.abs(Date.now() / 1000 - simdi());
+      goster($("saat"), fark > 300);
+      yaz($("saat"), "Kutunun saati bu cihazınkinden " + sure(fark) +
+        " farklı. “… önce” süreleri yanlış olabilir.");
+    } else {
+      goster($("saat"), false);
+    }
+  }
+
+  /* ---------- çağrı kartı / call card ---------- */
+  function kartYap(c) {
+    var k = {anahtar: c.f + ":" + c.no, kok: el("div", "kart")};
+    var ust = el("div", "ust"), ic = el("div", "ic");
+    k.tur = el("span", "tur"); k.kisi = el("strong"); k.yas = el("span", "yas");
+    ust.append(k.tur, k.kisi, k.yas);
+    k.iptal = el("div", "rozet", "Arayan çağrıyı İPTAL etti. Gerçekten sorun kalmadığını teyit edip “Tamamlandı” de.");
+    k.yeni = el("div", "rozet", "Kapatıldıktan sonra arayandan YENİ BİLGİ geldi. Kontrol et; sonra yine “Tamamlandı” de.");
+    k.ad = el("div", "metin"); k.not = el("div", "metin"); k.yer = el("div"); k.konum = el("div");
+    k.ayrinti = el("div", "kucuk"); k.asama = el("div"); k.onay = el("div", "onay");
+    k.giden = el("div", "kucuk");
+    var satir = el("div", "mesajsatir");
+    k.girdi = el("input");
+    k.girdi.placeholder = "Arayana kısa mesaj (isteğe bağlı)";
+    k.girdi.setAttribute("aria-label", "Arayana mesaj");
+    k.girdi.maxLength = 60;
+    k.sayac = el("span", "kucuk sayac");
+    satir.append(k.girdi, k.sayac);
+    var dugmeler = el("div", "dugmeler");
+    k.dugme = {};
+    [[2, "Görüldü"], [3, "Ekip yola çıktı"], [4, "Tamamlandı"]].forEach(function (d) {
+      var b = el("button", "", d[1]);
+      b.type = "button";
+      b.addEventListener("click", function () { asamaGonder(k, d[0], d[1]); });
+      k.dugme[d[0]] = b;
+      dugmeler.appendChild(b);
+    });
+    k.hata = el("div", "hata");
+    k.girdi.addEventListener("input", function () { dugmeDurumu(k); });
+    ic.append(k.iptal, k.yeni, k.ad, k.not, k.yer, k.konum, k.ayrinti, k.asama, k.onay, k.giden, satir, dugmeler, k.hata);
+    k.kok.append(ust, ic);
+    return k;
+  }
+
+  function dugmeDurumu(k) {
+    var n = bayt(k.girdi.value), fazla = n > 60;
+    yaz(k.sayac, n ? n + "/60" : "");
+    k.sayac.classList.toggle("fazla", fazla);
+    [2, 3, 4].forEach(function (a) {
+      // Aşama geri alınamaz; aynı aşama yalnız yeni mesaj ya da yeni bilgi için / forward only
+      k.dugme[a].disabled = k.mesgul || fazla || a < k.c.asama || (a === k.c.asama && !n && !k.c.yeni);
+    });
+  }
+
+  function asamaGonder(k, asama, ad) {
+    var c = k.c, mesaj = k.girdi.value.trim();
+    // Liste kayabilir: yanlış karta basıp arayana asılsız haber verme / name the call before telling a caller
+    if (asama > 2 && !confirm((c.fener || "Fener " + c.f) + " — " + (TUR[c.tur] || "Çağrı") + ", " + c.kisi +
+        " kişi" + (c.ad ? ", " + c.ad : "") + "\n\nArayana “" + ad + "” bilgisi gönderilsin mi? Geri alınamaz.")) return;
+    k.mesgul = true;
+    yaz(k.hata, "");
+    dugmeDurumu(k);
+    istek("asama", {f: c.f, no: c.no, asama: asama, mesaj: mesaj}).then(function () {
+      if (k.girdi.value.trim() === mesaj) k.girdi.value = "";
+    }).catch(function (h) {
+      if (h.kod === 401) girisGoster();
+      yaz(k.hata, "Gönderilemedi: " + h.message);
+    }).then(function () {
+      k.mesgul = false;
+      dugmeDurumu(k);
+      yenile();
+    });
+  }
+
+  function onayMetni(c) {
+    if (c.belirsiz) {
+      return [false, c.onay >= c.asama ? "Fener aşamayı onayladı, ama yeni mesajın ulaştığı kesin değil."
+        : "Yeni mesaj gönderiliyor; henüz onay yok."];
+    }
+    if (c.onay >= c.asama) {
+      return [true, c.asama === 1 ? "✓ Fener, çağrının kutuya ulaştığını öğrendi."
+        : "✓ Bu aşama fenere ulaştı. Arayan, fenerin sayfasını açınca görür."];
+    }
+    return [false, veri.seri ? "⏳ Henüz fenere ulaşmadı; onay gelene kadar tekrar gönderilir."
+      : "⏳ Henüz onay yok; kutunun fener bağlantısı gelince yeniden gönderilecek."];
+  }
+
+  function sinyal(c) {
+    if (c.atlama < 0) return "Kutuya takılı fenerden";
+    var guc = c.rssi > -100 ? "iyi" : c.rssi > -115 ? "zayıf" : "çok zayıf";
+    return "Sinyal " + guc + " (" + c.rssi + " dBm), " + (c.atlama ? c.atlama + " atlama" : "doğrudan");
+  }
+
+  function kartCiz(k, c) {
+    k.c = c;
+    var kapali = c.asama === 4 && !c.yeni;
+    k.kok.classList.toggle("acil", !kapali && SIRA[c.tur] !== 4 && SIRA[c.tur] !== 5 && SIRA[c.tur] !== 6);
+    k.kok.classList.toggle("kapali", kapali);
+    k.kok.classList.toggle("taze", !kapali && c.asama === 1);
+    yaz(k.tur, TUR[c.tur] || "Bilinmeyen çağrı");
+    yaz(k.kisi, c.kisi + " kişi");
+    yaz(k.yas, once(c.ilk));
+    goster(k.iptal, c.iptal && !kapali);
+    goster(k.yeni, c.yeni);
+    yaz(k.ad, c.ad ? "Ad: " + c.ad : "Ad yazılmamış");
+    yaz(k.not, c.not ? "Not: " + c.not : "");
+    goster(k.not, !!c.not);
+    yaz(k.yer, "Fener: " + (c.fener || "?") + " (no " + c.f + ")" + (c.iptal && kapali ? " · arayan iptal etti" : ""));
+    var konum = c.enlem === null || c.boylam === null ? "" : c.enlem + "," + c.boylam;
+    if (k.konumDegeri !== konum) {
+      k.konumDegeri = konum;
+      k.konum.textContent = konum ? "Konum: " : "Fenerin konumu kayıtlı değil.";
+      if (konum) konumBagi(k.konum, c.enlem, c.boylam);
+    }
+    yaz(k.ayrinti, sinyal(c) + " · çağrı " + c.f + "/" + c.no + " · son haber " + once(c.son) +
+      (c.degisti ? " · bilgi " + once(c.degisti) + " güncellendi" : "") +
+      (c.iptal && !kapali ? " · iptal" : ""));
+    yaz(k.asama, "Aşama: " + ASAMA[c.asama]);
+    var o = onayMetni(c);
+    yaz(k.onay, o[1]);
+    k.onay.classList.toggle("bekliyor", !o[0]);
+    yaz(k.giden, c.mesaj ? "Gönderilen mesaj: " + c.mesaj : "");
+    goster(k.giden, !!c.mesaj);
+    dugmeDurumu(k);
+  }
+
+  /* ---------- pano / board ---------- */
+  function kucult(s) { return String(s || "").toLocaleLowerCase("tr-TR"); }
+
+  function uygun(c) {
+    var suz = $("suz").value, ara = kucult($("ara").value.trim());
+    if (suz === "acil" && !(SIRA[c.tur] === undefined || SIRA[c.tur] < 4)) return false;
+    if (suz === "yeni" && c.asama !== 1) return false;
+    return !ara || kucult(c.ad + " " + c.not + " " + c.fener).indexOf(ara) >= 0;
+  }
+
+  function ciz() {
+    if (!veri) return;
+    var cagrilar = veri.cagrilar.slice().sort(function (a, b) {
+      var x = SIRA[a.tur] === undefined ? 3 : SIRA[a.tur], y = SIRA[b.tur] === undefined ? 3 : SIRA[b.tur];
+      return x - y || a.ilk - b.ilk || a.f - b.f || a.no - b.no;
+    });
+    var var_ = {}, acik = 0, kapali = 0, gizli = 0, gorulmemis = 0, yeniler = false, simdiki = {};
+    cagrilar.forEach(function (c, i) {
+      var anahtar = c.f + ":" + c.no;
+      var k = kartlar[anahtar] || (kartlar[anahtar] = kartYap(c));
+      var bitmis = c.asama === 4 && !c.yeni;
+      var_[anahtar] = true;
+      kartCiz(k, c);
+      var goster_ = uygun(c);
+      goster(k.kok, goster_);
+      // Sıra CSS ile: öğe yerinden sökülmez, yazılan mesaj ve imleç korunur
+      // Ordering by CSS keeps the element in place, so typed text and focus survive
+      k.kok.style.order = i;
+      var yeri = $(bitmis ? "kapali" : "acik");
+      // Yazılan mesaj varken kart taşınmaz / never move a card out from under someone typing
+      if (k.kok.parentNode !== yeri && !(k.kok.parentNode && document.activeElement === k.girdi && k.girdi.value)) {
+        yeri.appendChild(k.kok);
+      }
+      if (bitmis) kapali++;
+      else {
+        acik++;
+        if (!goster_) gizli++;
+        if (c.asama === 1 || c.yeni) gorulmemis++;
+        var iz = anahtar + (c.yeni ? ":y" : "");
+        simdiki[iz] = true;
+        if (bilinen && !bilinen[iz]) yeniler = true;
+      }
+    });
+    Object.keys(kartlar).forEach(function (a) {
+      if (!var_[a]) { kartlar[a].kok.remove(); delete kartlar[a]; }
+    });
+    if (yeniler) bip();
+    bilinen = Object.assign(bilinen || {}, simdiki);
+    document.title = (gorulmemis ? "(" + gorulmemis + ") " : "") + "Kriz Masası";
+    yaz($("acikbaslik"), "Açık çağrılar (" + acik + ")");
+    yaz($("kapalibaslik"), "Tamamlanan çağrılar (" + kapali + ")");
+    goster($("bos"), !acik);
+    goster($("gizli"), gizli > 0);
+    yaz($("gizli"), "Süzgeç " + gizli + " açık çağrıyı gizliyor!");
+    duyuruCiz();
+    fenerCiz();
+  }
+
+  function duyuruCiz() {
+    yaz($("yayinda"), veri.duyuru.metin ? "Yayındaki duyuru: " + veri.duyuru.metin : "Yayında duyuru yok.");
+  }
+
+  function fenerCiz() {
+    var kok = $("fenerler");
+    // Burada yazı alanı yok; her seferinde yeniden kurulabilir / no inputs here, safe to rebuild
+    kok.textContent = "";
+    if (!veri.fenerler.length) kok.appendChild(el("div", "fener", "Henüz eşlenmiş fener yok."));
+    veri.fenerler.forEach(function (f) {
+      var sorunlar = [];
+      if (f.sessiz === null) sorunlar.push("Henüz hiç ses alınmadı");
+      else if (f.sessiz > 45 * 60) sorunlar.push(sure(f.sessiz) + " süredir SES YOK");
+      if (f.pil > 0 && f.pil < 3500) sorunlar.push("PİL AZ");
+      if (f.bekleyen > 0) sorunlar.push(f.bekleyen + " çağrı fenerde bekliyor, kutuya henüz ulaşmadı");
+      var d = el("div", "fener" + (sorunlar.length ? " sorunlu" : ""));
+      d.appendChild(el("strong", "", f.ad + " (no " + f.id + ")"));
+      if (sorunlar.length) d.appendChild(el("div", "hata", sorunlar.join(" · ")));
+      var bilgi = el("div", "kucuk",
+        (f.sessiz === null ? "" : "Son ses " + sure(f.sessiz) + " önce · ") +
+        "pil " + (f.pil ? (f.pil / 1000).toFixed(2) + " V" : "bilinmiyor") + " · " + f.telefon + " telefon bağlı");
+      if (f.enlem !== null && f.boylam !== null) {
+        bilgi.appendChild(document.createTextNode(" · "));
+        konumBagi(bilgi, f.enlem, f.boylam);
+      }
+      d.appendChild(bilgi);
+      kok.appendChild(d);
+    });
+  }
+
+  /* ---------- ses / sound ---------- */
+  function bip() {
+    if (!sesBaglam) return;
+    sesBaglam.resume();
+    [0, 0.35, 0.7].forEach(function (t) {
+      var o = sesBaglam.createOscillator(), g = sesBaglam.createGain();
+      o.type = "square";
+      o.frequency.value = 880;
+      g.gain.value = 0.2;
+      o.connect(g);
+      g.connect(sesBaglam.destination);
+      o.start(sesBaglam.currentTime + t);
+      o.stop(sesBaglam.currentTime + t + 0.22);
+    });
+  }
+
+  $("ses").addEventListener("click", function () {
+    if (sesBaglam) {
+      sesBaglam.close();
+      sesBaglam = null;
+      this.textContent = "Sesli uyarıyı aç";
+      return;
+    }
+    var Baglam = window.AudioContext || window.webkitAudioContext;
+    if (!Baglam) { this.textContent = "Bu cihazda ses yok"; return; }
+    sesBaglam = new Baglam();
+    this.textContent = "Sesli uyarı AÇIK (kapat)";
+    bip();
+  });
+
+  $("giris").addEventListener("submit", function (e) {
+    e.preventDefault();
+    yaz($("girishata"), "");
+    istek("giris", {pin: $("pin").value, ad: $("kim").value}).then(function () {
+      $("pin").value = "";
+      goster($("giris"), false);
+      yenile();
+    }).catch(function (h) { yaz($("girishata"), h.message); });
+  });
+
+  $("cikis").addEventListener("click", function () {
+    istek("cikis", {}).then(girisGoster, function (h) {
+      if (h.kod === 401) girisGoster(); else alert(h.message);
+    });
+  });
+
+  function duyuruGonder(metin) {
+    yaz($("duyuruhata"), "");
+    istek("duyuru", {metin: metin}).then(function () {
+      if ($("duyurumetni").value.trim() === metin) $("duyurumetni").value = "";
+      duyuruSay();
+      yenile();
+    }).catch(function (h) {
+      if (h.kod === 401) girisGoster();
+      yaz($("duyuruhata"), "Gönderilemedi: " + h.message);
+    });
+  }
+  function duyuruSay() {
+    var n = bayt($("duyurumetni").value);
+    yaz($("duyurusayac"), n + "/120" + (n > 120 ? " (çok uzun)" : ""));
+    $("duyurusayac").classList.toggle("fazla", n > 120);
+    $("duyurugonder").disabled = !n || n > 120;
+  }
+  $("duyurumetni").addEventListener("input", duyuruSay);
+  $("duyurugonder").addEventListener("click", function () { duyuruGonder($("duyurumetni").value.trim()); });
+  $("duyurusil").addEventListener("click", function () {
+    if (confirm("Duyuru bütün fenerlerden kaldırılsın mı?")) duyuruGonder("");
+  });
+  $("suz").addEventListener("change", ciz);
+  $("ara").addEventListener("input", ciz);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && $("giris").hidden) yenile(); });
+
+  duyuruSay();
+  setInterval(bandi, 1000);
+  yenile();
+})();
+</script>
+</body>
+</html>

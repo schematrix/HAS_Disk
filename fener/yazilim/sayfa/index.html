@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ACİL YARDIM</title>
+<!-- Tek dosya, dış istek yok, eski WebView için ES5. / One file, no external requests, ES5 for old WebViews. -->
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html{font-size:112.5%;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#000}
+body{margin:0;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;line-height:1.25;word-wrap:break-word;overflow-wrap:break-word}
+[hidden]{display:none!important}
+.w{max-width:36rem;margin:0 auto;padding:0 8px 24px}
+.sr{position:absolute;left:-999em}
+button,input,textarea{font:inherit;color:#fff;border-radius:10px;border:2px solid #777;background:#1c1c1c}
+button{display:block;width:100%;min-height:64px;padding:8px 10px;margin:8px 0 0;font-weight:bold;cursor:pointer;-webkit-tap-highlight-color:#888}
+button:active{opacity:.6}
+button[disabled]{opacity:.5}
+:focus{outline:3px solid #ffd400;outline-offset:2px}
+h1,h2,p{margin:0}
+h1,h2{font-size:1.3rem}
+h1:focus{outline:0}
+a{color:#8fd0ff}
+.r112{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:64px;background:#c00000;color:#fff;font-weight:bold;text-align:center;text-decoration:none;padding:6px 8px;margin:0 -8px}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.row>div,.row>h1{-webkit-flex:1;flex:1;min-width:0}
+#lang,.back{width:auto;min-width:64px;margin:0 0 0 8px;-webkit-flex:none;flex:none}
+.back{margin:0 10px 0 0;font-size:1.5rem}
+header,.top{padding:8px 0 0}
+.top{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.top>h1{-webkit-flex:1 1 10rem;flex:1 1 10rem}
+#name{font-size:1.3rem}
+#con{font-size:.9rem;color:#ffd400;margin-top:2px}
+#con.ok{color:#5dde7a}
+#duy{background:#ffd400;color:#000;border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:bold}
+#duy span{display:block;font-size:.75rem}
+.big{min-height:74px;font-size:1.35rem;border-color:#fff}
+.two{overflow:hidden}
+.half{float:left;width:49%;min-height:72px}
+.half+.half{float:right}
+.k1{background:#b80000}.k2{background:#a3005c}.k3{background:#9c4100}.k4{background:#005591}.k5{background:#4a3794}.k6{background:#0a6328}.k7{background:#333}
+.bar{text-align:left;border-width:3px}
+.bar span{display:block;font-size:.85rem;font-weight:normal}
+.bar b{display:block}
+.st0{background:#7d0000;border-color:#ffd400}
+.stw{background:#4d3800;border-color:#ffd400}
+.st1{background:#003d69;border-color:#59b7ff}
+.st2{background:#2b2873;border-color:#b0a8ff}
+.st3{background:#08652a;border-color:#6dff94}
+.st4,.stx{background:#262626;border-color:#999}
+.foot{display:block;clear:both;padding-top:8px}
+.foot a{display:block;border:2px solid #555;border-radius:10px;text-align:center;padding:20px 8px;min-height:64px}
+.hint{color:#bbb;font-size:.85rem;margin-top:10px;clear:both}
+.tip{border-left:5px solid #ffd400;padding:2px 0 2px 10px;margin-top:10px;font-size:.95rem}
+.warn{background:#4d3800;border:2px solid #ffd400;border-radius:10px;padding:8px 10px;margin-top:10px;font-weight:bold}
+.lbl{display:block;margin-top:10px;font-size:.9rem;color:#ddd}
+.count button{width:80px;min-height:72px;margin:0;font-size:2.2rem;-webkit-flex:none;flex:none}
+.count .row>div{text-align:center;font-size:2.6rem;font-weight:bold}
+input,textarea{display:block;width:100%;min-height:64px;margin-top:4px;padding:10px}
+textarea{resize:vertical}
+small{color:#bbb}
+.foot2{position:-webkit-sticky;position:sticky;bottom:0;background:#000;padding:2px 0 8px}
+#send{min-height:76px;font-size:1.5rem;background:#ffd400;border-color:#fff;color:#000}
+.title{border-radius:10px;padding:10px}
+#card{border:4px solid;border-radius:12px;padding:12px;margin-top:10px}
+#sh{font-size:1.7rem}
+#card p{margin-top:6px}
+#msg{background:#fff;color:#000;border-radius:10px;padding:10px;margin-top:10px;font-size:1.25rem;font-weight:bold}
+#msg span{display:block;font-size:.8rem;font-weight:normal}
+ol{list-style:none;padding:0;margin:12px 0}
+li{color:#999;padding:3px 0}
+li:before{content:"○  "}
+li.on{color:#fff;font-weight:bold}
+li.on:before{content:"●  "}
+li{white-space:pre-wrap}
+#det{color:#ddd;white-space:pre-wrap}
+#cancel.arm{background:#b80000;border-color:#ffd400}
+@media (orientation:landscape) and (max-height:500px){
+ header .row,.top{margin-top:-2px}
+ .three{display:-webkit-flex;display:flex}
+ .three button{-webkit-flex:1;flex:1;min-width:0;margin-left:8px;font-size:1.15rem}
+ .three button:first-child{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="w">
+<a class="r112" href="tel:112" data-t="r112">Telefon çekiyorsa önce 112'yi ara.</a>
+<noscript><p class="warn">Bu sayfa JavaScript olmadan çağrı gönderemez. 112'yi ara. <a href="/acil">Güvenlik bilgileri</a></p></noscript>
+
+<header>
+ <div class="row" id="top">
+  <div><h2 id="name">Fener</h2><p id="con" role="status"></p></div>
+  <button id="lang" type="button">EN</button>
+ </div>
+ <p id="duy" role="status" hidden><span data-t="duy"></span><b id="duyt" dir="auto"></b></p>
+</header>
+<p id="say" class="sr" aria-live="assertive"></p>
+
+<main id="v-h">
+ <button id="lost" type="button" class="warn" hidden></button>
+ <div id="bars"></div>
+ <h1 class="sr" id="h-h" tabindex="-1" data-t="ask"></h1>
+ <div class="three">
+  <button type="button" class="big k1" data-tur="1"></button>
+  <button type="button" class="big k2" data-tur="2"></button>
+  <button type="button" class="big k3" data-tur="3"></button>
+ </div>
+ <div class="two">
+  <button type="button" class="half k4" data-tur="4"></button>
+  <button type="button" class="half k5" data-tur="5"></button>
+ </div>
+ <button type="button" class="big k6" data-tur="6"></button>
+ <div id="bars2"></div>
+ <p class="foot"><a href="/acil" data-t="safety"></a></p>
+ <p class="hint" data-t="hint"></p>
+</main>
+
+<main id="v-f" hidden>
+ <div class="row top">
+  <button type="button" class="back">‹</button>
+  <h1 id="h-f" class="title" tabindex="-1"></h1>
+ </div>
+ <p class="tip" id="ftip"></p>
+ <p class="warn" id="fwarn" hidden></p>
+ <div class="count">
+  <span class="lbl" id="ql" data-t="count"></span>
+  <div class="row">
+   <button type="button" id="minus">−</button>
+   <div id="kisi" role="status" aria-labelledby="ql">1</div>
+   <button type="button" id="plus">+</button>
+  </div>
+ </div>
+ <label class="lbl" for="ad"><span data-t="ad"></span> <small id="adn"></small></label>
+ <input id="ad" maxlength="24" autocomplete="off" dir="auto">
+ <label class="lbl" for="not"><span data-t="not"></span> <small id="notn"></small></label>
+ <textarea id="not" rows="2" maxlength="100" dir="auto"></textarea>
+ <div class="foot2"><button type="button" id="send"></button></div>
+</main>
+
+<main id="v-s" hidden>
+ <div class="row top">
+  <button type="button" class="back">‹</button>
+  <h1 id="h-s" class="title" tabindex="-1"></h1>
+ </div>
+ <div id="card"><h2 id="sh"></h2><p id="st"></p></div>
+ <p id="msg" dir="auto" hidden><span data-t="from"></span><b id="msgt"></b></p>
+ <p class="warn" id="swarn" hidden></p>
+ <button type="button" id="now" data-t="now" hidden></button>
+ <p class="tip" id="stip"></p>
+ <ol id="steps"><li></li><li></li><li></li><li></li><li></li></ol>
+ <p id="det" dir="auto"></p>
+ <button type="button" id="edit" data-t="edit"></button>
+ <button type="button" id="cancel"></button>
+ <p class="hint" data-t="hint"></p>
+</main>
+</div>
+<script>
+(function(){
+"use strict";
+// Yeni dil = bir tablo daha / a new language is one more table
+var L={
+tr:{code:'tr',self:'Türkçe',title:'ACİL YARDIM',r112:"Telefon çekiyorsa önce 112'yi ara.",beacon:'Fener',duy:'DUYURU',ask:'Ne oldu?',back:'Geri',safety:'Güvenlik bilgileri',
+ hint:"Bu sayfa kapanırsa: bu Wi-Fi ağında kal, tarayıcıya 4.3.2.1 yaz.",
+ types:['Enkaz altındayım','Yaralı var','Yangın var','Su / yiyecek lazım','Barınacak yer lazım','Güvendeyim','Fener düğmesi'],
+ tips:["Enerjini koru. Su, kalorifer, gaz borusuna ya da zemine vur. Kibrit, çakmak yakma.",
+  "Önce kendi güvenliğinden emin ol. Hasarlı binalardan ve enerji hatlarından uzak dur.",
+  "Gaz kokusu alırsan gaz vanasını kapat, camları ve kapıları aç, binayı hemen terk et.",
+  "Temizliğinden emin olmadığın suyu en az 1 dakika fokur fokur kaynat (2000 m üstünde 3 dakika).",
+  "Hasarlı binalara girme. Çadırda ya da kapalı yerde mangal, jeneratör çalıştırma.",
+  "Yetkililer çağırana kadar toplanma alanında kal. Hasarlı binalara girme.",""],
+ load:'Fenere bağlanılıyor…',off:"⚠ Fenere ulaşılamıyor. Wi-Fi'ı kontrol et.",unp:'⚠ Bu fener kriz masasına bağlı DEĞİL.',nobox:'⚠ Kriz masasıyla şu an bağlantı yok.',ok:'● Kriz masasıyla bağlantı var',
+ fwOff:"Fenere şu an ulaşılamıyor. Yine de Gönder'e bas; kendiliğinden tekrar denenir.",
+ fwUnp:'Bu fener kriz masasına bağlı değil: çağrın yalnız bu fenerde kalır. Başka yoldan da yardım iste.',
+ fwBox:'Kriz masasıyla bağlantı yok: çağrın fenerde saklanır, fener iletmeyi kendiliğinden dener.',
+ count:'Kaç kişi?',less:'Bir kişi azalt',more:'Bir kişi ekle',ad:'Adın (istersen)',not:'Not (istersen)',notPh:'Neredesin? Bina, kat…',cutted:'sığmayan kısım kesildi',
+ send:'GÖNDER',update:'DEĞİŞİKLİĞİ GÖNDER',edit:'Bilgiyi değiştir / ekle',now:'Şimdi tekrar dene',
+ cancel:'Artık yardıma ihtiyacım yok',cancel6:'Bu bildirimi geri al',drop:'Göndermekten vazgeç',sure:'Emin misin? Tekrar dokun',newc:'Yeni çağrı gönder',
+ sending:'Gönderiliyor…',sendingT:'Henüz gönderilmedi. Bu sayfayı kapatma.',
+ unsent:'HENÜZ GÖNDERİLMEDİ',unsentT:"Fenerden kayıt onayı alınamadı. Kendiliğinden tekrar deneniyor. Bu sayfayı kapatma, fenere yakın kal.",
+ e429:'Çok fazla yeni çağrı gönderildi (10 dakikada en çok 4). Bu çağrı gönderilmedi; kendiliğinden tekrar denenecek. Bu sayfayı kapatma.',
+ e507:'Fenerin hafızası dolu. Bu çağrı KAYDEDİLMEDİ; tekrar denenecek. Yardımı başka yoldan da iste.',
+ tries:'%. deneme',person:'kişi',
+ h0:'Fenere kaydedildi',t0:'Fenere kaydedildi, kriz masasına iletiliyor. Fener kendiliğinden tekrar dener.',
+ h0n:'Henüz ulaşmadı',t0n:'Çağrın bu fenerde saklanıyor, kriz masasına ULAŞMADI. Fener kendiliğinden tekrar dener.',
+ h0u:'Yalnız bu fenerde',t0u:'Bu fener bir kriz masasına bağlı değil. Çağrın burada saklanıyor, İLETİLMEDİ. Yardımı başka yoldan da iste.',
+ h:['Kriz masasına ulaştı','Kriz masası gördü','EKİP YOLDA','Kapatıldı'],
+ t:['Çağrın kriz masasında kaydedildi.','Çağrın görüldü.','Ekip yola çıktı.','Kriz masası bu çağrıyı kapattı. Hâlâ yardım gerekiyorsa yeni çağrı gönder.'],
+ xh:'İptal ettin',xt:'İptalin fenere kaydedildi; fener bunu kriz masasına iletmeyi dener.',xu:'İptalin bu fenerde kayıtlı. Kriz masasına iletilmedi.',
+ uedit:'Değişikliğin henüz GÖNDERİLMEDİ. Kendiliğinden tekrar deneniyor. Sayfayı kapatma.',
+ uundo:'İptal isteğin henüz GÖNDERİLMEDİ. Kendiliğinden tekrar deneniyor. Sayfayı kapatma.',
+ changed:'Değişiklik fenere kaydedildi. Kriz masasına ulaştığı burada ayrıca gösterilmez.',
+ chW:'Son değişikliğin henüz kriz masasına ulaşmadı. Fener kendiliğinden tekrar dener.',chD:'Değişikliğin kriz masasına ulaştı.',
+ xd:'İptalin kriz masasına ulaştı.',
+ e429d:'Çok sık değiştirdin. Son değişikliğin GÖNDERİLMEDİ, önceki çağrın kayıtlı. Kendiliğinden tekrar denenecek.',
+ stale:'Bu son bilinen durum: şu an fenere ulaşılamıyor.',
+ quiet:'Kriz masasından bir süredir haber alınamıyor.',
+ lost:'“%” çağrın artık bu fenerde görünmüyor. Gerekirse yeniden gönder. (Kapatmak için dokun)',
+ steps:['Fenere kaydedildi','Kriz masasına ulaştı','Görüldü','Ekip yolda','Kapatıldı'],
+ from:'Kriz masasından mesaj',people:'kişi',just:'az önce',min:'dk önce',hr:'saat önce'},
+en:{code:'en',self:'English',title:'EMERGENCY HELP',r112:'If your phone has signal, call 112 first.',beacon:'Beacon',duy:'ANNOUNCEMENT',ask:'What happened?',back:'Back',safety:'Safety information (in Turkish)',
+ hint:'If this page closes: stay on this Wi-Fi and type 4.3.2.1 in your browser.',
+ types:["I'm trapped under rubble",'Someone is injured','There is a fire','Need water / food','Need shelter',"I'm safe",'Beacon button'],
+ tips:["Save your energy. Bang on water, heating or gas pipes, or the floor. Don't light matches or lighters.",
+  'First make sure you are safe. Stay away from damaged buildings and power lines.',
+  'If you smell gas, close the gas valve, open windows and doors, and leave the building at once.',
+  'If unsure water is clean, keep it at a rolling boil for at least 1 minute (3 minutes above 2000 m).',
+  "Don't enter damaged buildings. Never run a grill or generator in a tent or closed space.",
+  "Stay at the assembly point until officials call you. Don't enter damaged buildings.",''],
+ load:'Connecting to the beacon…',off:"⚠ Can't reach the beacon. Check Wi-Fi.",unp:'⚠ This beacon is NOT linked to a crisis desk.',nobox:'⚠ No link to the crisis desk right now.',ok:'● Linked to the crisis desk',
+ fwOff:"Can't reach the beacon right now. Press Send anyway; it retries by itself.",
+ fwUnp:'This beacon is not linked to a crisis desk: your call stays on this beacon only. Seek help another way too.',
+ fwBox:'No link to the crisis desk: your call is kept on the beacon, which keeps trying to deliver it.',
+ count:'How many people?',less:'One person fewer',more:'One person more',ad:'Your name (optional)',not:'Note (optional)',notPh:'Where are you? Building, floor…',cutted:'too long, cut off',
+ send:'SEND',update:'SEND CHANGES',edit:'Change / add details',now:'Try again now',
+ cancel:'I no longer need help',cancel6:'Withdraw this report',drop:"Don't send it",sure:'Sure? Tap again',newc:'Send a new call',
+ sending:'Sending…',sendingT:'Not sent yet. Keep this page open.',
+ unsent:'NOT SENT YET',unsentT:"The beacon has not confirmed saving it. Retrying by itself. Keep this page open and stay near the beacon.",
+ e429:'Too many new calls (at most 4 in 10 minutes). This one has not been sent; it will be retried. Keep this page open.',
+ e507:"The beacon's memory is full. This call was NOT saved; it will be retried. Seek help another way too.",
+ tries:'attempt %',person:'person',
+ h0:'Saved on the beacon',t0:'Saved on the beacon, being passed to the crisis desk. The beacon retries by itself.',
+ h0n:'Not delivered yet',t0n:'Your call is kept on this beacon. It has NOT reached the crisis desk. The beacon retries by itself.',
+ h0u:'On this beacon only',t0u:'This beacon is not linked to a crisis desk. Your call is kept here and NOT delivered. Seek help another way too.',
+ h:['Reached the crisis desk','Seen by the crisis desk','TEAM ON THE WAY','Closed'],
+ t:['Your call is recorded at the crisis desk.','Your call has been seen.','A team has set out.','The crisis desk closed this call. If you still need help, send a new one.'],
+ xh:'You cancelled',xt:'Your cancellation is saved on the beacon, which tries to pass it to the crisis desk.',xu:'Your cancellation is saved on this beacon only. It has not been passed on.',
+ uedit:'Your change has NOT been sent yet. Retrying by itself. Keep this page open.',
+ uundo:'Your cancellation has NOT been sent yet. Retrying by itself. Keep this page open.',
+ changed:'Change saved on the beacon. This page cannot show whether the change reached the crisis desk.',
+ chW:'Your latest change has not reached the crisis desk yet. The beacon retries by itself.',chD:'Your change reached the crisis desk.',
+ xd:'Your cancellation reached the crisis desk.',
+ e429d:'Too many changes. Your latest change was NOT sent; the earlier call is saved. It will be retried.',
+ stale:"This is the last known state: can't reach the beacon now.",
+ quiet:'Nothing heard from the crisis desk for a while.',
+ lost:'Your “%” call no longer shows on this beacon. Send it again if needed. (Tap to close)',
+ steps:['Saved on the beacon','Reached the crisis desk','Seen','Team on the way','Closed'],
+ from:'Message from the crisis desk',people:'people',just:'just now',min:'min ago',hr:'h ago'}
+};
+
+var lang=String(navigator.language||navigator.userLanguage||'').slice(0,2).toLowerCase();
+if(!L.hasOwnProperty(lang))lang='tr';
+var T=L[lang];
+var d=null,online=null;          // son /api/durum, fenere erişim / last state, beacon reachable
+var pend={},undo={},draft={};    // gönderilmemiş çağrı (tur), gönderilmemiş iptal (no) / unsent call, unsent cancel
+var changed={},busyUndo={},lost=0,lastAd='';
+var view='h',selT=1,selNo=0,shownAt=0,armed=0,kisi=1;
+var gen=0,polling=0,nextPoll=0,barSig='';
+
+function $(i){return document.getElementById(i)}
+function all(s){return [].slice.call(document.querySelectorAll(s))}
+function put(e,t){if(e.textContent!==t)e.textContent=t}
+function show(e,v){e.hidden=!v}
+function el(tag,text){var e=document.createElement(tag);e.textContent=text;return e}
+function type(t){return T.types[t-1]||T.types[6]}
+
+function http(method,url,body,cb){
+ var x=new XMLHttpRequest(),done=0,timer;
+ function end(){
+  if(done)return;done=1;clearTimeout(timer);
+  var j=null;try{j=JSON.parse(x.responseText)}catch(e){}
+  cb(x.status,j);
+ }
+ x.onreadystatechange=function(){if(x.readyState===4)end()};
+ timer=setTimeout(function(){x.abort();end()},8000);
+ try{
+  x.open(method,url,true);
+  if(body)x.setRequestHeader('Content-Type','application/json');
+  x.send(body?JSON.stringify(body):null);
+ }catch(e){end()}
+}
+
+function find(j,no){
+ var a=j?j.cagrilar:[],i;
+ for(i=0;i<a.length;i++)if(a[i].no===no)return a[i];
+}
+function openCall(t){
+ var a=d?d.cagrilar:[],i;
+ for(i=0;i<a.length;i++)if(a[i].tur===t&&!a[i].iptal&&a[i].asama<4)return a[i];
+}
+
+// [renk, başlık, açıklama]. "Yardım geliyor" yalnız asama 3'te. / only stage 3 ever says help is coming
+function stateOf(c){
+ var a=Math.max(0,Math.min(4,c.asama|0));
+ // bekliyor=false yalnız kutu son hâli aldıysa / false only once the box has the latest version
+ if(c.iptal&&a<4)return ['x',T.xh,c.bekliyor===false?T.xd:d.eslesti?T.xt:T.xu];
+ if(a)return [String(a),T.h[a-1],T.t[a-1]];
+ if(!d.eslesti)return ['w',T.h0u,T.t0u];
+ if(!d.kutu)return ['w',T.h0n,T.t0n];
+ return ['w',T.h0,T.t0];
+}
+function unsent(p){
+ if(p.why===429)return T.e429;
+ if(p.why===507)return T.e507;
+ return T.unsentT;
+}
+function age(s){
+ s=+s||0;
+ if(s<60)return T.just;
+ if(s<3600)return Math.floor(s/60)+' '+T.min;
+ return Math.floor(s/3600)+' '+T.hr;
+}
+
+/* ---------- çizim / rendering ---------- */
+function renderHead(){
+ put($('name'),(d&&d.fener)||T.beacon);
+ var c=$('con'),txt=T.load,ok=false;
+ if(online===false)txt=T.off;
+ else if(d&&!d.guess){
+  if(!d.eslesti)txt=T.unp;else if(!d.kutu)txt=T.nobox;else{txt=T.ok;ok=true}
+ }
+ put(c,txt);c.className=ok?'ok':'';
+ show($('duy'),d&&d.duyuru);
+ put($('duyt'),(d&&d.duyuru)||'');
+}
+
+function renderHome(){
+ var items=[],a=d?d.cagrilar:[],t,i,c,s;
+ for(t in pend)if(!openCall(+t))items.push([+t,0,'0',T.unsent,'']);
+ for(i=0;i<a.length;i++){
+  c=a[i];s=stateOf(c);
+  if(undo[c.no])s=['0',T.unsent,''];
+  else if(pend[c.tur]&&openCall(c.tur)===c)s=['0',T.unsent,''];
+  items.push([c.tur,c.no,s[0],s[1],c.mesaj||'']);
+ }
+ // en önemlisi üstte: gönderilmemiş, ekip yolda, bekleyen, biten / most important first
+ var rank={'0':0,'3':1,w:2,'1':3,'2':3,'4':4,x:4};
+ items.sort(function(x,y){return (rank[x[2]]*10+x[0])-(rank[y[2]]*10+y[0])||y[1]-x[1]});
+ // duyuru varsa üstte tek çubuk: büyük düğmeler ilk ekranda kalsın / keep the big buttons on the first screen
+ var top=d&&d.duyuru?1:2,sig=lang+top+JSON.stringify(items);
+ if(sig!==barSig){
+  barSig=sig;
+  put($('bars'),'');put($('bars2'),'');
+  items.forEach(function(it,n){
+   var b=el('button','');
+   b.type='button';b.className='bar st'+it[2];
+   b.appendChild(el('span',type(it[0])+' ›'));
+   b.appendChild(el('b',it[3]));
+   if(it[4]){var m=el('span',it[4]);m.dir='auto';b.appendChild(m)}
+   tap(b,function(){openStatus(it[0],it[1])});
+   $(n<top?'bars':'bars2').appendChild(b);
+  });
+ }
+ show($('lost'),lost);
+ if(lost)put($('lost'),T.lost.replace('%',function(){return type(lost)}));
+}
+
+function renderForm(){
+ var w='';
+ if(online===false)w=T.fwOff;
+ else if(d&&!d.eslesti)w=T.fwUnp;
+ else if(d&&!d.kutu)w=T.fwBox;
+ put($('fwarn'),w);show($('fwarn'),w);
+ put($('send'),openCall(selT)?T.update:T.send);
+}
+
+function renderStatus(){
+ var p=pend[selT],c=selNo?find(d,selNo):null,u=c&&undo[c.no],s,w=[];
+ if(!p&&!c){go('h');return}
+ put($('h-s'),type(selT));$('h-s').className='title k'+selT;
+ if(c){
+  s=stateOf(c);
+  if(p&&openCall(selT)===c)w.push(p.why===429?T.e429d:p.why?unsent(p):T.uedit);
+  if(u)w.push(T.uundo);
+  if(!p&&!c.iptal&&c.asama<4&&d.eslesti){
+   if(c.bekliyor&&c.asama>0)w.push(T.chW);
+   else if(changed[c.no])w.push(c.bekliyor===false?T.chD:T.changed);
+  }
+  if(online===false)w.push(T.stale);
+  else if(c.asama>0&&c.asama<4&&(!d.kutu||!d.eslesti))w.push(T.quiet);
+ }else{
+  s=['0',p.tries?T.unsent:T.sending,p.tries?unsent(p)+' ('+T.tries.replace('%',p.tries)+')':T.sendingT];
+ }
+ $('card').className='st'+s[0];
+ put($('sh'),s[1]);put($('st'),s[2]);
+ show($('msg'),c&&c.mesaj);put($('msgt'),(c&&c.mesaj)||'');
+ put($('swarn'),w.join(' '));show($('swarn'),w.length);
+ show($('now'),p||u);
+ var tip=(!c||(!c.iptal&&c.asama<4))?T.tips[selT-1]:'';
+ put($('stip'),tip||'');show($('stip'),tip);
+ all('#steps li').forEach(function(li,i){
+  // kapatılan çağrıda ekibin gittiği bilinmez / a closed call does not prove a team ever set out
+  var on=c?i<=c.asama&&!(c.asama>=4&&(i===2||i===3)):false;
+  li.className=on?'on':'';put(li,T.steps[i]);
+  if(on)li.setAttribute('aria-current','true');else li.removeAttribute('aria-current');
+ });
+ var q=c||p;
+ put($('det'),q.kisi+' '+(q.kisi===1?T.person:T.people)+(q.ad?' · '+q.ad:'')+(c?' · '+age(c.yas):'')+(q.not?'\n'+q.not:''));
+ var closed=c&&(c.iptal||c.asama>=4);
+ put($('edit'),closed?T.newc:T.edit);
+ show($('edit'),selT<7);
+ show($('cancel'),!closed&&!u);
+ var cb=$('cancel'),arm=armed&&Date.now()-armed<8000;
+ put(cb,arm?T.sure:!c?T.drop:selT===6?T.cancel6:T.cancel);
+ cb.className=arm?'arm':'';
+}
+
+function render(){
+ renderHead();
+ if(view==='h')renderHome();else if(view==='f')renderForm();else renderStatus();
+}
+
+function go(v){
+ var was=view;view=v;armed=0;shownAt=Date.now();
+ ['h','f','s'].forEach(function(k){show($('v-'+k),k===v)});
+ show($('top'),v!=='f');   // formda yer aç; bağlantı uyarısı formun içinde / room for the form
+ // telefonun geri tuşu ana ekrana dönsün / the phone's back key returns home
+ if(v!=='h'&&was==='h')location.hash='x';
+ else if(v==='h'&&location.hash.length>1)history.back();
+ render();
+ $('h-'+v).focus();
+ window.scrollTo(0,0);
+}
+
+// Ekran değişir değişmez gelen dokunuş (çift dokunma) sayılmaz. / ignore the second half of a double tap
+function tap(e,fn){
+ e.addEventListener('click',function(ev){
+  ev.preventDefault();
+  if(Date.now()-shownAt<500)return;
+  fn();
+ });
+}
+
+/* ---------- form ---------- */
+// UTF-8 bayt sınırında, karakter bölmeden kes / cut to a byte limit on a character boundary
+function cut(s,max){
+ var n=0,i=0,c,k,len;
+ for(;i<s.length;i+=len){
+  c=s.charCodeAt(i);len=1;
+  if(c<128)k=1;else if(c<2048)k=2;
+  else if(c>=0xD800&&c<0xDC00&&i+1<s.length){k=4;len=2}
+  else k=3;
+  if(n+k>max)break;
+  n+=k;
+ }
+ return s.slice(0,i);
+}
+function field(id,max){
+ var e=$(id),composing=false;
+ function fit(){
+  var v=cut(e.value,max),over=v!==e.value;
+  if(over)e.value=v;
+  put($(id+'n'),over?'('+T.cutted+')':'');
+ }
+ e.addEventListener('compositionstart',function(){composing=true});
+ e.addEventListener('compositionend',function(){composing=false;fit()});
+ e.addEventListener('input',function(){if(!composing)fit()});
+ e.addEventListener('blur',function(){composing=false;fit()});
+}
+function setKisi(n){kisi=Math.max(1,Math.min(99,n));put($('kisi'),String(kisi))}
+function readForm(){
+ function v(id,max){return cut($(id).value.replace(/\s+/g,' ').trim(),max)}
+ return {kisi:kisi,ad:v('ad',24),not:v('not',100)};
+}
+function openForm(t){
+ var src=pend[t]||draft[t]||openCall(t);
+ selT=t;
+ setKisi(src?src.kisi:1);
+ $('ad').value=src?src.ad:lastAd;
+ $('not').value=src?src.not:'';
+ put($('adn'),'');put($('notn'),'');
+ put($('h-f'),type(t));$('h-f').className='title k'+t;
+ put($('ftip'),T.tips[t-1]);
+ go('f');
+}
+function openStatus(t,no){selT=t;selNo=no;go('s')}
+
+function send(){
+ var f=readForm(),old=pend[selT],c=openCall(selT),no;
+ pend[selT]={kisi:f.kisi,ad:f.ad,not:f.not,v:old?old.v+1:1,tries:0,next:0,busy:old?old.busy:0,why:0};
+ lastAd=f.ad;delete draft[selT];
+ if(lost===selT)lost=0;
+ // yeni istek, bekleyen iptali geçersiz kılar / a new request overrides an unsent cancel
+ for(no in undo)if(undo[no].t===selT)delete undo[no];
+ openStatus(selT,c?c.no:0);
+ tick();
+}
+
+/* ---------- ağ / network ---------- */
+function trySend(t){
+ var p=pend[t];
+ if(!p||p.busy||busyUndo[t]||Date.now()<p.next)return;
+ p.busy=1;
+ var v=p.v,body={tur:t,kisi:p.kisi,ad:p.ad,not:p.not};
+ http('POST','/api/cagri',body,function(st,j){
+  var q=pend[t];
+  if(q)q.busy=0;
+  if((st===200||st===201)&&j&&j.no){
+   gen++;nextPoll=0;
+   // henüz yoklama yok: ihtiyatlı varsayım, başlıkta gösterilmez / cautious placeholder before any poll
+   if(!d)d={guess:1,fener:'',eslesti:true,kutu:false,duyuru:'',cagrilar:[]};
+   var c=find(d,j.no);
+   if(c){
+    if(st===200)changed[j.no]=1;
+    c.kisi=body.kisi;c.ad=body.ad;c.not=body.not;
+    if(c.bekliyor===false)c.bekliyor=true;
+   }else d.cagrilar.unshift({no:j.no,tur:t,kisi:body.kisi,ad:body.ad,not:body.not,asama:0,mesaj:'',iptal:false,yas:0,bekliyor:true});
+   // kayıt artık fenerde; yeni düzenleme varsa bile onu göster / show the saved call even if a newer edit waits
+   if(view==='s'&&selT===t)selNo=j.no;
+   if(q&&q.v===v){
+    delete pend[t];
+    put($('say'),type(t)+': '+stateOf(find(d,j.no))[1]);
+   }else if(q)q.next=0;
+  }else if(q){
+   // girilenler durur, tekrar denenir / everything entered is kept and retried
+   q.tries++;
+   q.why=st===429||st===507?st:0;
+   q.next=Date.now()+(st===429?60000:st===507?30000:Math.min(10000,1000*Math.pow(2,q.tries)));
+   if(q.tries===1)put($('say'),type(t)+': '+T.unsent);
+  }
+  render();
+ });
+}
+
+function tryUndo(no){
+ var u=undo[no];
+ if(!u||u.busy||Date.now()<u.next)return;
+ u.busy=1;busyUndo[u.t]=1;
+ http('POST','/api/iptal',{no:+no},function(st){
+  u.busy=0;delete busyUndo[u.t];
+  if(st===200){
+   gen++;nextPoll=0;
+   var c=find(d,+no);if(c){c.iptal=true;if(c.bekliyor===false)c.bekliyor=true}
+   delete undo[no];
+  }else{u.tries++;u.next=Date.now()+Math.min(10000,1000*Math.pow(2,u.tries))}
+  render();
+ });
+}
+
+function update(j){
+ var old=d,no,says=[];
+ d=j;
+ if(!old)return;
+ old.cagrilar.forEach(function(o){
+  var n=find(j,o.no),s;
+  if(!n){
+   if(o.asama<4&&!o.iptal&&!(o.tur===6&&o.asama>0))lost=o.tur;
+   return;
+  }
+  if(n.asama>o.asama||n.mesaj!==o.mesaj||(o.bekliyor&&n.bekliyor===false&&n.iptal)){
+   s=stateOf(n);
+   says.push(type(n.tur)+': '+s[1]+'. '+(n.mesaj||''));
+  }
+ });
+ for(no in undo)if(!find(j,+no))delete undo[no];
+ if(says.length){
+  put($('say'),says.join(' '));
+  if(navigator.vibrate)try{navigator.vibrate(300)}catch(e){}
+ }
+}
+
+function poll(){
+ var g=gen;polling=1;
+ http('GET','/api/durum',null,function(st,j){
+  polling=0;
+  if(g!==gen){nextPoll=0;return}   // gönderimden önce sorulmuş, eski / asked before a send, outdated
+  nextPoll=Date.now()+(document.hidden?30000:5000);
+  online=!!(st===200&&j&&j.cagrilar&&j.cagrilar.forEach);
+  if(online)update(j);
+  render();
+ });
+}
+
+function tick(){
+ var k;
+ if(!polling&&Date.now()>=nextPoll)poll();
+ for(k in pend)trySend(+k);
+ for(k in undo)tryUndo(k);
+ if(armed&&Date.now()-armed>=8000){armed=0;render()}
+}
+function retryNow(){
+ var k;
+ for(k in pend)pend[k].next=0;
+ for(k in undo)undo[k].next=0;
+ nextPoll=0;tick();
+}
+
+/* ---------- başlat / start ---------- */
+function setLang(l){
+ var keys=Object.keys(L),next=L[keys[(keys.indexOf(l)+1)%keys.length]];
+ lang=l;T=L[l];
+ document.documentElement.lang=l;document.title=T.title;
+ all('[data-t]').forEach(function(e){put(e,T[e.getAttribute('data-t')])});
+ all('[data-tur]').forEach(function(b){put(b,type(+b.getAttribute('data-tur')))});
+ all('.back').forEach(function(b){b.setAttribute('aria-label',T.back)});
+ put($('lang'),next.code.toUpperCase());
+ $('lang').setAttribute('aria-label',next.self);
+ $('minus').setAttribute('aria-label',T.less);$('plus').setAttribute('aria-label',T.more);
+ $('not').placeholder=T.notPh;
+ render();
+}
+
+$('lang').addEventListener('click',function(){var k=Object.keys(L);setLang(k[(k.indexOf(lang)+1)%k.length])});
+all('[data-tur]').forEach(function(b){
+ tap(b,function(){
+  var t=+b.getAttribute('data-tur'),c=openCall(t);
+  if(c)openStatus(t,c.no);else if(pend[t])openStatus(t,0);else openForm(t);
+ });
+});
+all('.back').forEach(function(b){tap(b,function(){
+ if(view==='f')draft[selT]=readForm();
+ go('h');
+})});
+$('minus').addEventListener('click',function(){setKisi(kisi-1)});
+$('plus').addEventListener('click',function(){setKisi(kisi+1)});
+tap($('send'),send);
+tap($('edit'),function(){openForm(selT)});
+tap($('now'),retryNow);
+tap($('lost'),function(){lost=0;render()});
+tap($('cancel'),function(){
+ var c=selNo?find(d,selNo):null;
+ // iki ayrı dokunuş; çift dokunma iptal etmez / two separate taps, a double tap never cancels
+ if(!armed||Date.now()-armed>=8000){armed=Date.now();put($('say'),T.sure);render();return}
+ if(Date.now()-armed<800)return;
+ armed=0;
+ delete pend[selT];
+ if(c){undo[c.no]={t:selT,tries:0,next:0,busy:0};render();tick()}
+ else go('h');
+});
+field('ad',24);field('not',100);
+window.addEventListener('hashchange',function(){
+ if(!location.hash&&view!=='h'){if(view==='f')draft[selT]=readForm();go('h')}
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)retryNow()});
+window.addEventListener('online',retryNow);
+if(location.hash)location.hash='';
+setLang(lang);
+tick();
+setInterval(tick,500);
+})();
+</script>
+</body>
+</html>

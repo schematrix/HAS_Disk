@@ -123,6 +123,16 @@ After a verified download, `download-content.sh` keeps the publisher's matching 
 
 The script skips `.part` files. It exits with `0` if every archive passes, `1` if a check fails, or `2` if the check cannot start, for example when there are no complete ZIM files.
 
+### HAS Fener: help calls beyond the box's Wi-Fi (optional)
+
+A HAS Fener is a small battery device (a ~€23 ESP32 + LoRa board) you place where the box's Wi-Fi can't reach. With the phone network down, any phone can join its open Wi-Fi and ask for help, without an app or internet. The call reaches the box over radio and appears on the crisis board, and "Team on the way" shows up on the caller's phone. Parts, flashing and setup: [fener/README.md](fener/README.md#english)
+
+```bash
+sudo ./scripts/fener.sh kur                                    # with one fener plugged in over USB
+sudo ./scripts/fener.sh ekle "Okul bahçesi" 37.5812 36.9290    # pair another one
+```
+It has not been tested on real boards yet. Nothing changes on the box unless you run `kur`.
+
 ### Repo layout
 
 ```
@@ -133,10 +143,13 @@ scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
+scripts/fener.sh           HAS Fener: installs the crisis board, pairs and flashes feners
 config/iiab-overrides.yml  Internet-in-a-Box settings
 config/content.conf        list of content to download
 www/home/index.html        homepage
 www/home/acil.html         emergency page (Turkish, sourced from AFAD and EPA)
+www/home/masa.html         HAS Fener crisis board (Turkish)
+fener/                     HAS Fener: device firmware, radio core, simulator, box service, case
 ```
 
 ### Troubleshooting
@@ -276,6 +289,16 @@ Hemen kontrol: `sudo ./scripts/disk-health.sh`. Bazı USB adaptörlerinin arkas�
 
 Betik `.part` dosyalarını atlar. Tüm arşivler geçerse `0`, bir kontrol başarısız olursa `1`, kontrol başlayamazsa `2` döner. Örneğin klasörde tamamlanmış ZIM yoksa sonuç `2` olur.
 
+### HAS Fener: kutunun Wi-Fi'ının yetişmediği yerden yardım çağrısı (isteğe bağlı)
+
+HAS Fener, kutunun Wi-Fi'ının yetişmediği yere koyduğun küçük, pilli bir cihazdır (~23 € bir ESP32 + LoRa kartı). Şebeke çökse de her telefon onun açık Wi-Fi'ına bağlanıp uygulamasız, internetsiz yardım isteyebilir. Çağrı telsizle kutuya ulaşır, Kriz Masası'nda görünür; "Ekip yola çıktı" yanıtı arayanın telefonuna düşer. Malzeme, yazılım yükleme ve kurulum: [fener/README.md](fener/README.md#türkçe)
+
+```bash
+sudo ./scripts/fener.sh kur                                    # bir fener USB'ye takılıyken
+sudo ./scripts/fener.sh ekle "Okul bahçesi" 37.5812 36.9290    # bir fener daha eşle
+```
+Gerçek kartlarda henüz denenmedi. `kur` komutunu çalıştırmadıkça kutuda hiçbir şey değişmez.
+
 ### Repo yapısı
 
 ```
@@ -286,10 +309,13 @@ scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
+scripts/fener.sh             HAS Fener: Kriz Masası'nı kurar, fenerleri eşler ve yazılımlarını yükler
 config/iiab-overrides.yml    Internet-in-a-Box ayarları
 config/content.conf          indirilecek içerik listesi
 www/home/index.html          ana sayfa
 www/home/acil.html           acil durum sayfası (AFAD ve EPA kaynaklı)
+www/home/masa.html           HAS Fener Kriz Masası
+fener/                       HAS Fener: cihaz yazılımı, telsiz çekirdeği, benzetim, kutu servisi, kasa
 ```
 
 ### Sorun giderme
