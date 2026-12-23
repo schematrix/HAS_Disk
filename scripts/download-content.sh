@@ -50,10 +50,10 @@ while read -r folder prefix _; do
 
   url=""; size=""
   if [ -n "$CAT" ]; then
-    # Katalog satırı / catalog line:  href="https://.../zim/<folder>/<prefix>_YYYY-MM.zim.meta4" ... length="<bytes>"
-    entry=$(grep -oE "href=\"https://[^\"]*/${prefix}_[0-9]{4}-[0-9]{2}[a-z]?\.zim\.meta4\"[^>]*length=\"[0-9]+\"" "$CAT" | sort -u | tail -1)
+    # Katalog satırı / catalog line:  href="https://.../zim/<folder>/<prefix>_YYYY-MM.zim" length="<bytes>"  (eskiden / used to be .zim.meta4)
+    entry=$(grep -oE "href=\"https://[^\"]*/${prefix}_[0-9]{4}-[0-9]{2}[a-z]?\.zim(\.meta4)?\"[^>]*length=\"[0-9]+\"" "$CAT" | sort -u | tail -1)
     if [ -n "$entry" ]; then
-      url=$(sed -E 's/^href="([^"]*)\.meta4".*/\1/' <<<"$entry")
+      url=$(sed -E 's/^href="([^"]*\.zim)(\.meta4)?".*/\1/' <<<"$entry")
       size=$(sed -E 's/.*length="([0-9]+)".*/\1/' <<<"$entry")
       case "$url" in */zim/"$folder"/*) ;; *) echo "   not / note: $prefix katalogda '$folder' klasöründe değil / is not under '$folder' in the catalog ($url)";; esac
     fi
