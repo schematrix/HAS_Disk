@@ -218,7 +218,9 @@ function render(books){
   let html = "", ready = 0, total = 0;
   const used = new Set();
   const sel = document.getElementById("book");
-  sel.add(new Option("Tüm kütüphane", ""));
+  // kiwix-serve farklı dillerdeki kitaplarda tek aramayı reddediyor (400), o yüzden dil dil ara
+  sel.add(new Option("Türkçe kaynaklar", "lang:tur"));
+  sel.add(new Option("İngilizce kaynaklar", "lang:eng"));
   for (const c of CATS) {
     html += `<tr><td class="cat" colspan="5">${esc(c.title)}</td></tr>`;
     for (const i of c.items) {
@@ -280,9 +282,8 @@ document.getElementById("search").addEventListener("submit", e => {
   const q = document.getElementById("q").value.trim();
   const book = document.getElementById("book").value;
   if (!q) return;
-  location.href = book
-    ? `/kiwix/search?books.name=${encodeURIComponent(book)}&pattern=${encodeURIComponent(q)}`
-    : `/kiwix/search?pattern=${encodeURIComponent(q)}`;
+  const books = book.startsWith("lang:") ? `books.filter.lang=${book.slice(5)}` : `books.name=${encodeURIComponent(book)}`;
+  location.href = `/kiwix/search?${books}&pattern=${encodeURIComponent(q)}`;
 });
 
 fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
