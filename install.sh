@@ -86,6 +86,12 @@ if ! "$REPO/scripts/status.sh"; then
   echo "Sağlık kontrolünün uyarılarını incele / review the health check warnings."
 fi
 
+say "Wi-Fi kartı / Wi-Fi card"
+# qrencode'u şimdi kur: kutu sonra çevrimdışı kalacak / install now: the box is offline later
+command -v qrencode >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qrencode >/dev/null || true
+sudo -Hu "${SUDO_USER:-root}" "$REPO/scripts/wifi-card.sh" \
+  || echo "Kart oluşturulamadı / card not created. Sonra / later: sudo apt install qrencode && ./scripts/wifi-card.sh"
+
 IP=$(hostname -I | awk '{print $1}')
 say "Bitti / done"
 cat <<EOF

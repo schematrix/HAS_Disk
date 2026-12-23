@@ -101,6 +101,22 @@ The Pi's built-in Wi-Fi is dedicated to the hotspot. If the Pi needs internet te
 
 **Never run `sudo iiab-network` while a USB Wi-Fi adapter is plugged in.** It may move the hotspot onto the adapter. Unplug it first.
 
+### Wi-Fi card for the box
+
+The box has no screen, so a neighbour has no way to see the Wi-Fi name or password. Print this one-page card and stick it on the box: anyone can join by scanning it. The installer creates it at the end. To create it yourself (no sudo needed):
+
+```bash
+./scripts/wifi-card.sh
+```
+
+The card is saved as `HAS-kart.html` in your home folder. On your computer, fetch it, open it in a browser and print it:
+
+```bash
+scp user@box.local:HAS-kart.html .
+```
+
+Run the script again after you change the Wi-Fi name or password, and print the new card. The card contains the Wi-Fi password in plain text. The file is readable only by you and is not published on the box's web pages. If your box was installed before this feature, run `sudo apt install qrencode` once while it is online.
+
 ### Disk and power health
 
 Every 6 hours (and 5 minutes after boot) `scripts/disk-health.sh` checks the `/library` disk and the Pi's power supply. If something is wrong, a red warning appears at the top of the homepage:
@@ -133,6 +149,7 @@ scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
+scripts/wifi-card.sh       printable Wi-Fi card to stick on the box
 config/iiab-overrides.yml  Internet-in-a-Box settings
 config/content.conf        list of content to download
 www/home/index.html        homepage
@@ -254,6 +271,22 @@ Pi'nin dahili Wi-Fi kartı sadece hotspot için kullanılıyor. Pi'nin geçici o
 
 **USB Wi-Fi adaptörü takılıyken asla `sudo iiab-network` çalıştırma.** Hotspot'u adaptöre taşıyabilir. Önce adaptörü çıkar.
 
+### Kutu için Wi-Fi kartı
+
+Kutunun ekranı yok, yani komşun ağın adını ve şifresini bakıp öğrenemez. Bu tek sayfalık kartı yazdır ve kutunun üzerine yapıştır: karekodu okutan herkes ağa bağlanabilir. Kurulum betiği kartı en sonda kendisi oluşturur. Elle oluşturmak istersen (sudo gerekmez):
+
+```bash
+./scripts/wifi-card.sh
+```
+
+Kart, ev klasörüne `HAS-kart.html` adıyla kaydedilir. Kendi bilgisayarına indir, tarayıcıda aç ve yazdır:
+
+```bash
+scp kullanici@box.local:HAS-kart.html .
+```
+
+Wi-Fi adını ya da şifresini değiştirirsen betiği tekrar çalıştır ve yeni kartı yazdır. Kartta Wi-Fi şifresi açık açık yazar. Dosyayı sadece sen okuyabilirsin ve kutunun web sayfalarında yayınlanmaz. Kutun bu özellik gelmeden önce kurulduysa internete bağlıyken bir kez `sudo apt install qrencode` çalıştır.
+
 ### Disk ve güç sağlığı
 
 `scripts/disk-health.sh` 6 saatte bir (ve açılıştan 5 dakika sonra) `/library` diskine ve Pi'nin güç kaynağına bakar. Bir sorun varsa ana sayfanın en üstünde kırmızı bir uyarı çıkar:
@@ -286,6 +319,7 @@ scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
+scripts/wifi-card.sh         kutuya yapıştırılacak Wi-Fi kartını hazırlar
 config/iiab-overrides.yml    Internet-in-a-Box ayarları
 config/content.conf          indirilecek içerik listesi
 www/home/index.html          ana sayfa
