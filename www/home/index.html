@@ -4,87 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAS_PrepperDisk :: Ana Sayfa</title>
+<script>
+  (() => {
+    const saved = localStorage.getItem("has-theme");
+    const theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 <style>
-  body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:11px}
-  a{color:#006699;text-decoration:none}
-  a:hover{color:#DD6900;text-decoration:underline}
-  .wrap{max-width:980px;margin:0 auto;padding:10px}
-  .bodyline{background:#fff;border:1px solid #98AAB1;padding:8px}
-
-  /* başlık */
-  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 4px 10px}
-  .logo{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:26px;font-weight:bold;color:#006699;letter-spacing:-1px;
-    text-shadow:1px 1px 0 #C7D0D7}
-  .logo span{color:#DD6900}
-  .slogan{font-size:11px;color:#555;margin-top:2px}
-  .navlinks{font-size:11px;font-weight:bold}
-  .navlinks a{margin-left:10px}
-  .navlinks a::before{content:"» ";color:#999;font-weight:normal}
-  .navlinks a.acil{color:#B00000}
-
-  .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
-  .small{font-size:10px;color:#444}
-
-  /* tablolar */
-  .scroll{overflow-x:auto}
-  table.forumline{width:100%;border-collapse:collapse;border:1px solid #006699;background:#fff;margin-bottom:10px}
-  .forumline th{background:linear-gradient(#3F7FAD,#006699);color:#FFA34F;font-size:11px;font-weight:bold;
-    height:24px;padding:0 6px;border:1px solid #fff;border-top:0;white-space:nowrap}
-  .forumline td{padding:5px 6px;border:1px solid #fff}
-  td.cat{background:linear-gradient(#EEF2F5,#C7D0D7);height:22px;font-weight:bold;font-size:12px;letter-spacing:1px}
-  td.cat a{color:#006699}
-  td.row1{background:#EFEFEF}
-  td.row2{background:#DEE3E7}
-  td.row3{background:#D1D7DC}
-  td.c{text-align:center}
-  .fname{font-size:12px;font-weight:bold}
-  .fdesc{font-size:11px;color:#222;margin-top:2px}
-  .fmod{font-size:10px;color:#666;margin-top:3px}
-  .off .fname{color:#777}
-
-  /* klasör ikonları */
-  .fold{display:inline-block;position:relative;width:22px;height:16px;margin-top:4px;
-    background:linear-gradient(#FFE38A,#F2B935);border:1px solid #B07F12;border-radius:1px}
-  .fold::before{content:"";position:absolute;left:-1px;top:-5px;width:9px;height:4px;background:#F7CF5C;
-    border:1px solid #B07F12;border-bottom:0;border-radius:2px 2px 0 0}
-  .fold.new::after{content:"";position:absolute;right:-4px;top:-4px;width:7px;height:7px;background:#E2451D;
-    border:1px solid #fff;border-radius:50%}
-  .fold.gray{background:linear-gradient(#E6E6E6,#B9B9B9);border-color:#888}
-  .fold.gray::before{background:#D3D3D3;border-color:#888}
-
-  /* arama kutusu */
-  .search td{background:#EFEFEF}
-  .search input[type=text],.search select{font-family:Verdana,sans-serif;font-size:11px;border:1px solid #7F9DB9;padding:2px;background:#fff}
-  .search input[type=text]{width:220px;max-width:100%}
-  .btn{font-family:Verdana,sans-serif;font-size:11px;font-weight:bold;background:#FAFAFA;border:1px solid #000;padding:1px 6px;cursor:pointer}
-  .btn:hover{background:#FFF3D6}
-
-  .legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:4px 2px 10px}
-  .legend span{display:flex;align-items:center;gap:6px}
-  .legend .fold{margin-top:0;transform:scale(.8)}
-
-  #disk td{color:#B00000;font-weight:bold;font-size:12px}
-  .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
-
-  @media (max-width:640px){ .hide-s{display:none} .logo{font-size:22px} }
-  /* Telefonda okunur yazı ve parmakla basılabilir bağlantılar / readable text and tappable links on phones */
-  @media (max-width:640px){
-    body{font-size:14px}
-    .wrap{padding:4px}
-    .navlinks{font-size:15px;line-height:2.2}
-    .navlinks a{margin:0 14px 0 0}
-    .crumb{font-size:14px}
-    .small{font-size:12px}
-    .forumline th{font-size:13px}
-    .forumline td{padding:8px 6px}
-    td.cat{font-size:14px}
-    .fname{font-size:16px}
-    .fdesc{font-size:13px}
-    .fmod{font-size:12px}
-    .search input[type=text],.search select,.btn{font-size:16px;padding:6px}
-    .search input[type=text]{width:100%;box-sizing:border-box;margin:4px 0}
-    .copy{font-size:12px}
+  :root{
+    color-scheme:light;
+    --page:#eef3f6;--surface:#ffffff;--surface-2:#f7f9fb;--text:#17212b;
+    --muted:#647181;--muted2:#84909d;--border:#dce4ea;--link:#176b87;
+    --accent:#d86f32;--accent-soft:#fff1e8;--primary:#176b87;--primary-soft:#e8f3f7;
+    --row1:#ffffff;--row2:#f6f8fa;--row3:#edf2f5;--shadow:0 12px 32px rgba(32,62,79,.10);
+    --button:#ffffff;--buttonHover:#edf5f7;--input:#ffffff;--inputBorder:#cbd7df;
   }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --page:#101820;--surface:#18232d;--surface-2:#1d2b36;--text:#edf3f6;
+    --muted:#b1bec7;--muted2:#92a2ad;--border:#304250;--link:#79bdd3;
+    --accent:#f09a64;--accent-soft:#3a2b22;--primary:#79bdd3;--primary-soft:#203844;
+    --row1:#18232d;--row2:#1d2b36;--row3:#263640;--shadow:0 14px 36px rgba(0,0,0,.28);
+    --button:#22323e;--buttonHover:#2b404e;--input:#111a22;--inputBorder:#405662;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at top right,var(--primary-soft),transparent 28rem),var(--page);color:var(--text);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.5}
+  a{color:var(--link);text-decoration:none}
+  a:hover{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px}
+  .bodyline{min-height:calc(100vh - 48px);background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px 14px;box-shadow:var(--shadow)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:4px 2px 18px;border-bottom:1px solid var(--border)}
+  .logo{font-size:27px;font-weight:800;line-height:1.1;letter-spacing:-1.2px;color:var(--text)}
+  .logo span{color:var(--accent)}
+  .slogan{font-size:13px;color:var(--muted);margin-top:5px}
+  .navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;font-weight:700}
+  .navlinks a{padding:9px 11px;border:1px solid transparent;border-radius:9px;background:var(--surface-2);transition:.18s ease}
+  .navlinks a:hover{border-color:var(--border);background:var(--buttonHover);transform:translateY(-1px)}
+  .navlinks a.acil{color:#b42318;background:var(--accent-soft);border-color:transparent}
+  .theme-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:17px}
+  .theme-toggle:hover{background:var(--buttonHover)}
+  .crumb{font-size:13px;font-weight:800;margin:18px 2px 8px;color:var(--text)}
+  .small{font-size:12px;color:var(--muted)}
+  .scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;background:var(--surface)}
+  table.forumline{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface)}
+  .forumline th{height:42px;padding:10px 12px;background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  .forumline th:last-child{text-align:right}
+  .forumline td{padding:10px 12px;border-bottom:1px solid var(--border)}
+  .forumline tr:last-child td{border-bottom:0}
+  td.cat{height:auto;padding:11px 12px!important;background:var(--primary-soft);color:var(--text);font-size:13px;font-weight:800;letter-spacing:.02em;border-top:1px solid var(--border)}
+  td.row1,td.row2,td.row3{background:var(--row1)}
+  .forumline tr:hover td.row1,.forumline tr:hover td.row2,.forumline tr:hover td.row3{background:var(--surface-2)}
+  td.c{text-align:center}
+  .fname{display:inline-block;font-size:14px;font-weight:800;color:var(--text)}
+  a.fname{color:var(--link)}
+  a.fname:hover{color:var(--accent)}
+  .fdesc{font-size:12px;color:var(--muted);margin-top:2px}
+  .off .fname{color:var(--muted)}
+  .fold{display:inline-block;position:relative;width:23px;height:17px;margin-top:4px;background:linear-gradient(145deg,#f8c95a,#e5a52f);border:1px solid #bc8922;border-radius:3px 5px 5px 3px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+  .fold::before{content:"";position:absolute;left:-1px;top:-6px;width:10px;height:6px;background:#efbb48;border:1px solid #bc8922;border-bottom:0;border-radius:4px 4px 0 0}
+  .fold.new::after{content:"";position:absolute;right:-4px;top:-5px;width:8px;height:8px;background:#df5b42;border:2px solid var(--surface);border-radius:50%}
+  .fold.gray{background:linear-gradient(145deg,#d6dde2,#adb9c2);border-color:#96a3ac}
+  .fold.gray::before{background:#c4ccd2;border-color:#96a3ac}
+  .search td{padding:12px!important;background:var(--surface-2)}
+  .search form{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .search input[type=text],.search select{font:inherit;font-size:13px;border:1px solid var(--inputBorder);border-radius:8px;padding:9px 10px;background:var(--input);color:var(--text);outline:none}
+  .search input[type=text]:focus,.search select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .search input[type=text]{width:min(300px,100%)}
+  .btn{font:inherit;font-size:13px;font-weight:800;background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:8px;padding:9px 14px;cursor:pointer}
+  .btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:8px 2px 14px}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .legend .fold{margin:0;transform:scale(.85)}
+  #disk{border:1px solid #dc8a82!important;border-radius:10px;overflow:hidden}
+  #disk th{background:#b42318;color:#fff;text-align:left;border:0}
+  #disk td{color:#b42318!important;font-weight:800;font-size:13px;background:var(--accent-soft)!important;border:0}
+  .copy{text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;line-height:1.7}
+  @media (max-width:720px){
+    .wrap{padding:10px}.bodyline{min-height:calc(100vh - 20px);padding:12px;border-radius:14px}
+    .top{align-items:flex-start}.logo{font-size:23px}.navlinks{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr 38px}.navlinks a{display:grid;place-items:center;padding:9px 5px;text-align:center}
+    .hide-s{display:none}.forumline th,.forumline td{padding:9px 8px}.fname{font-size:14px}.fdesc{font-size:12px}
+    .search form{align-items:stretch}.search input[type=text]{width:100%;flex-basis:100%}.search select{flex:1}
+  }
+  @media (max-width:420px){.navlinks{grid-template-columns:1fr 1fr 38px}.navlinks a:nth-of-type(3){display:none}.scroll{overflow:visible}.forumline th:first-child,.forumline td:first-child{width:34px!important}.forumline td{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -97,6 +99,7 @@
     </div>
     <div class="navlinks">
       <a href="/home/acil.html" class="acil">Acil Durum</a><a href="/kiwix/">Kütüphane</a><a href="/maps">Haritalar</a><a href="/admin">Yönetim</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Koyu tema" title="Koyu tema">🌙</button>
     </div>
   </div>
 
@@ -142,6 +145,21 @@
 </div></div>
 
 <script>
+const themeToggle = document.getElementById("theme-toggle");
+function updateThemeButton(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeToggle.textContent = dark ? "☀️" : "🌙";
+  themeToggle.setAttribute("aria-label", dark ? "Açık temaya geç" : "Koyu temaya geç");
+  themeToggle.title = dark ? "Açık tema" : "Koyu tema";
+}
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("has-theme", theme);
+  updateThemeButton();
+});
+updateThemeButton();
+
 /* İçerik listesi. Bölüm eklemek/çıkarmak için sadece burayı düzenle.
    zim: Kiwix dosya adının tarihsiz başı. Sayfa, cihazda hangi sürümün
         yüklü olduğunu Kiwix kataloğundan kendisi bulur.

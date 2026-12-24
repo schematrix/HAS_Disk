@@ -4,31 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAS_PrepperDisk :: Acil Durum</title>
+<script>
+  (() => {
+    const saved = localStorage.getItem("has-theme");
+    const theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 <style>
-  body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:12px}
-  a{color:#006699;text-decoration:none}
-  a:hover{color:#DD6900;text-decoration:underline}
-  .wrap{max-width:980px;margin:0 auto;padding:10px}
-  .bodyline{background:#fff;border:1px solid #98AAB1;padding:8px}
-  .logo{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:26px;font-weight:bold;color:#006699;letter-spacing:-1px;
-    text-shadow:1px 1px 0 #C7D0D7;padding:4px}
-  .logo span{color:#DD6900}
-  .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
-  table.forumline{width:100%;border-collapse:collapse;border:1px solid #006699;background:#fff;margin-bottom:10px}
-  .forumline td{padding:6px 8px;border:1px solid #fff}
-  td.cat{background:linear-gradient(#EEF2F5,#C7D0D7);height:22px;font-weight:bold;font-size:13px;letter-spacing:1px}
-  td.row1{background:#EFEFEF;line-height:1.6}
-  td.row1 ul{margin:0;padding-left:20px}
-  td.src{background:#DEE3E7;font-size:10px;color:#444}
-  .alarm td{background:#B00000;color:#fff;font-size:14px;font-weight:bold;text-align:center;padding:10px}
-  .toc{margin:0 2px 10px;line-height:1.8}
-  .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
-  @media print{ body{background:#fff} .toc,.crumb{display:none} }
+  :root{
+    color-scheme:light;
+    --page:#eef3f6;--surface:#fff;--surface-2:#f7f9fb;--text:#17212b;--muted:#647181;
+    --border:#dce4ea;--link:#176b87;--accent:#d86f32;--primary-soft:#e8f3f7;
+    --row1:#fff;--row2:#f4f7f9;--button:#fff;--buttonHover:#edf5f7;
+    --shadow:0 12px 32px rgba(32,62,79,.10);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --page:#101820;--surface:#18232d;--surface-2:#1d2b36;--text:#edf3f6;--muted:#b1bec7;
+    --border:#304250;--link:#79bdd3;--accent:#f09a64;--primary-soft:#203844;
+    --row1:#18232d;--row2:#1d2b36;--button:#22323e;--buttonHover:#2b404e;
+    --shadow:0 14px 36px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at top right,var(--primary-soft),transparent 28rem),var(--page);color:var(--text);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.6}
+  a{color:var(--link);text-decoration:none;font-weight:700}
+  a:hover{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px}
+  .bodyline{min-height:calc(100vh - 48px);background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px 14px;box-shadow:var(--shadow)}
+  .logo{font-size:27px;font-weight:800;line-height:1.1;letter-spacing:-1.2px;color:var(--text)}
+  .logo span{color:var(--accent)}
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 18px;border-bottom:1px solid var(--border)}
+  .theme-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:17px}
+  .theme-toggle:hover{background:var(--buttonHover)}
+  .crumb{font-weight:800;font-size:13px;margin:18px 2px 10px}
+  table.forumline{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);margin-bottom:12px}
+  .forumline td{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .forumline tr:last-child td{border-bottom:0}
+  td.cat{background:var(--primary-soft);height:auto;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--text)}
+  td.row1{background:var(--row1)}
+  td.row1 ul{margin:0;padding-left:22px}
+  td.row1 li+li{margin-top:6px}
+  td.src{background:var(--row2);font-size:11px;color:var(--muted);line-height:1.5}
+  .alarm td{background:#b42318!important;color:#fff;font-size:16px;font-weight:800;text-align:center;padding:12px;border:0}
+  .toc{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+  .toc a{padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);font-size:12px}
+  .toc a:hover{border-color:var(--link);background:var(--primary-soft)}
+  .copy{text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;line-height:1.7}
+  @media (max-width:720px){
+    .wrap{padding:10px}.bodyline{min-height:calc(100vh - 20px);padding:12px;border-radius:14px}.logo{font-size:23px}
+    body{font-size:14px}.crumb{font-size:12px}.forumline td{padding:9px 10px}.toc{display:grid;grid-template-columns:1fr 1fr}.toc a{text-align:center}
+  }
+  @media print{
+    :root,:root[data-theme="dark"]{color-scheme:light;--page:#fff;--surface:#fff;--text:#000;--muted:#444;--border:#bbb;--primary-soft:#eee;--row1:#fff;--row2:#f5f5f5}
+    body{background:#fff}.wrap{max-width:none;padding:0}.bodyline{border:0;box-shadow:none;padding:0}.header-row{border:0}.theme-toggle,.toc,.crumb{display:none}.alarm td{background:#b42318!important;color:#fff!important;-webkit-print-color-adjust:exact}
+  }
 </style>
 </head>
 <body>
 <div class="wrap"><div class="bodyline">
-  <div class="logo">HAS_<span>Prepper</span>Disk</div>
+  <div class="header-row">
+    <div class="logo">HAS_<span>Prepper</span>Disk</div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Koyu tema" title="Koyu tema">🌙</button>
+  </div>
   <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Acil Durum</div>
 
   <table class="forumline alarm"><tr><td>Hayati tehlike varsa ve telefon çalışıyorsa: 112</td></tr></table>
@@ -135,5 +173,21 @@
 
   <div class="copy">HAS_PrepperDisk &middot; Bu sayfa çevrimdışı çalışır, yazdırılabilir.</div>
 </div></div>
+<script>
+  const themeToggle = document.getElementById("theme-toggle");
+  function updateThemeButton(){
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeToggle.textContent = dark ? "☀️" : "🌙";
+    themeToggle.setAttribute("aria-label", dark ? "Açık temaya geç" : "Koyu temaya geç");
+    themeToggle.title = dark ? "Açık tema" : "Koyu tema";
+  }
+  themeToggle.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("has-theme", theme);
+    updateThemeButton();
+  });
+  updateThemeButton();
+</script>
 </body>
 </html>
