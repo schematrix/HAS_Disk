@@ -80,6 +80,7 @@ During the install Internet-in-a-Box asks three things of its own: a new passwor
 ```bash
 sudo ./scripts/download-content.sh
 ```
+If the disk is not 256 GB, pass one of the ready-made lists: `config/content-128gb.conf` for 128 GB (English Wikipedia without images, ~79 GB) or `config/content-512gb.conf` for 512 GB (adds Survivor Library and Wikivoyage, ~355 GB). Example: `sudo ./scripts/download-content.sh config/content-128gb.conf`
 If an SSD is configured for `/library` but isn't mounted, the script stops before downloading. Reconnect the SSD, run `sudo mount /library`, then retry.
 
 **6. Maps.** Open `http://<pi-ip>/admin` (user `iiab-admin`), go to the maps section of the **Install Content** menu and choose the regions you want.
@@ -135,6 +136,7 @@ scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
 config/iiab-overrides.yml  Internet-in-a-Box settings
 config/content.conf        list of content to download
+config/content-*gb.conf    the same list sized for 128 GB and 512 GB disks
 www/home/index.html        homepage
 www/home/acil.html         emergency page (Turkish, sourced from AFAD and EPA)
 ```
@@ -233,6 +235,7 @@ Kurulum sırasında Internet-in-a-Box kendisi üç şey sorar: `iiab-admin` kull
 ```bash
 sudo ./scripts/download-content.sh
 ```
+Disk 256 GB değilse hazır listelerden birini ver: 128 GB için `config/content-128gb.conf` (İngilizce Vikipedi resimsiz, ~79 GB), 512 GB için `config/content-512gb.conf` (Survivor Library ve Wikivoyage ile, ~355 GB). Örnek: `sudo ./scripts/download-content.sh config/content-128gb.conf`
 `/library` için SSD ayarlıysa ve disk bağlı değilse betik indirmeye başlamadan durur. SSD'yi tak, `sudo mount /library` ile bağla ve tekrar dene.
 
 **6. Haritalar.** `http://<pi-ip>/admin` adresine gir (kullanıcı adı `iiab-admin`), **Install Content** menüsündeki harita bölümüne git ve istediğin bölgeleri seç.
@@ -288,6 +291,7 @@ scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
 config/iiab-overrides.yml    Internet-in-a-Box ayarları
 config/content.conf          indirilecek içerik listesi
+config/content-*gb.conf      aynı listenin 128 GB ve 512 GB diske göre hali
 www/home/index.html          ana sayfa
 www/home/acil.html           acil durum sayfası (AFAD ve EPA kaynaklı)
 ```
