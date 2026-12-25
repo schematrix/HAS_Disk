@@ -129,6 +129,7 @@ The script skips `.part` files. It exits with `0` if every archive passes, `1` i
 install.sh                 main installer
 scripts/setup-ssd.sh       mounts the SSD at /library
 scripts/download-content.sh  downloads/updates ZIM files from Kiwix
+scripts/check-catalog.sh     checks the content list against the Kiwix catalog (also runs weekly on GitHub)
 scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/verify-content.sh  offline ZIM checksum check
@@ -282,6 +283,7 @@ Betik `.part` dosyalarını atlar. Tüm arşivler geçerse `0`, bir kontrol baş
 install.sh                   ana kurulum betiği
 scripts/setup-ssd.sh         SSD'yi /library klasörüne bağlar
 scripts/download-content.sh  Kiwix'ten ZIM dosyalarını indirir/günceller
+scripts/check-catalog.sh     içerik listesini Kiwix kataloğuyla karşılaştırır (GitHub'da haftada bir de çalışır)
 scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
