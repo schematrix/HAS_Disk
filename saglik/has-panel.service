@@ -1,0 +1,6 @@
+[Unit]
+Description=HAS_PrepperDisk: ana sayfa sistem bilgisi / homepage system info
+
+[Service]
+Type=oneshot
+ExecStart=@REPO@/scripts/panel.sh

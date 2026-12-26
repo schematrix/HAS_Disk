@@ -132,6 +132,7 @@
   <table class="forumline">
     <tr><td class="cat">Sistem bilgisi</td></tr>
     <tr><td class="row1" id="stats"></td></tr>
+    <tr hidden><td class="row2 small" id="panel"></td></tr>
   </table>
 
   <div class="copy">
@@ -290,6 +291,27 @@ fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).t
   const box = document.getElementById("disk");
   for (const w of d.warnings) box.insertRow().insertCell().textContent = w;
   box.hidden = false;
+}).catch(() => {});
+
+/* Anlık değerler: scripts/panel.sh dakikada bir yazar. Dosya 5 dakikadan eskiyse gösterilmez. */
+fetch("/home/panel.json", {cache:"no-store"}).then(r => {
+  if (!r.ok || new Date(r.headers.get("Date")) - new Date(r.headers.get("Last-Modified")) > 300000) return null;
+  return r.json();
+}).then(p => {
+  if (!p) return;
+  const h = Math.floor(p.up / 3600);
+  const parts = [
+    `İşlemci %${p.cpu}`,
+    `Bellek ${p.mem_used} / ${p.mem_total} MB`,
+    `Disk ${p.disk_used} / ${p.disk_total} GB (%${p.disk_pct})`,
+  ];
+  if (p.temp !== null) parts.push(`${p.temp}°C`);
+  if (p.clients !== null) parts.push(`Bağlı cihaz: ${p.clients}`);
+  parts.push("Açık: " + (h >= 48 ? Math.floor(h / 24) + " gün" : h + " saat"));
+  const td = document.getElementById("panel");
+  td.textContent = parts.join(" · ");
+  if (p.down.length) td.insertAdjacentHTML("beforeend", `<br><b style="color:#B00000">Çalışmayan servis: ${esc(p.down.join(", "))}</b>`);
+  td.parentNode.hidden = false;
 }).catch(() => {});
 
 loadBooks().then(render);

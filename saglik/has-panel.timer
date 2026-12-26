@@ -1,0 +1,9 @@
+[Unit]
+Description=HAS_PrepperDisk: sistem bilgisi dakikada bir / system info every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

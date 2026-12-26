@@ -11,11 +11,11 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 command -v smartctl >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq smartmontools >/dev/null \
   || echo "Uyarı / warning: smartmontools kurulamadı, SMART denetimi atlanacak / not installed, SMART check skipped"
 
-for u in has-disk-health.service has-disk-health.timer; do
+for u in has-disk-health.service has-disk-health.timer has-panel.service has-panel.timer; do
   sed "s#@REPO@#$REPO#g" "$REPO/saglik/$u" > "/etc/systemd/system/$u"
   chmod 644 "/etc/systemd/system/$u"
 done
 systemctl daemon-reload
-systemctl enable --now has-disk-health.timer >/dev/null
-systemctl start has-disk-health.service
+systemctl enable --now has-disk-health.timer has-panel.timer >/dev/null
+systemctl start has-disk-health.service has-panel.service
 echo "Disk sağlığı denetimi kuruldu / disk health check installed"
