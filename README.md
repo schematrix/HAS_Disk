@@ -137,6 +137,7 @@ config/iiab-overrides.yml  Internet-in-a-Box settings
 config/content.conf        list of content to download
 www/home/index.html        homepage
 www/home/acil.html         emergency page (Turkish, sourced from AFAD and EPA)
+www/home/araclar.html      offline tools: CPR rhythm, SOS light, whistle, bleach dose for water
 ```
 
 ### Troubleshooting
@@ -290,6 +291,7 @@ config/iiab-overrides.yml    Internet-in-a-Box ayarları
 config/content.conf          indirilecek içerik listesi
 www/home/index.html          ana sayfa
 www/home/acil.html           acil durum sayfası (AFAD ve EPA kaynaklı)
+www/home/araclar.html        çevrimdışı araçlar: kalp masajı ritmi, SOS ışığı, düdük, su için çamaşır suyu dozu
 ```
 
 ### Sorun giderme

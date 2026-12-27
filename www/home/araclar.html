@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAS_PrepperDisk :: Araçlar</title>
+<style>
+  body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:12px}
+  a{color:#006699;text-decoration:none}
+  a:hover{color:#DD6900;text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:10px}
+  .bodyline{background:#fff;border:1px solid #98AAB1;padding:8px}
+  .logo{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:26px;font-weight:bold;color:#006699;letter-spacing:-1px;
+    text-shadow:1px 1px 0 #C7D0D7;padding:4px}
+  .logo span{color:#DD6900}
+  .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
+  table.forumline{width:100%;border-collapse:collapse;border:1px solid #006699;background:#fff;margin-bottom:10px}
+  .forumline td{padding:6px 8px;border:1px solid #fff}
+  td.cat{background:linear-gradient(#EEF2F5,#C7D0D7);height:22px;font-weight:bold;font-size:13px;letter-spacing:1px}
+  td.row1{background:#EFEFEF;line-height:1.6}
+  td.row1 ul{margin:0;padding-left:20px}
+  td.src{background:#DEE3E7;font-size:10px;color:#444}
+  .alarm td{background:#B00000;color:#fff;font-size:14px;font-weight:bold;text-align:center;padding:10px}
+  .toc{margin:0 2px 10px;line-height:1.8}
+  .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
+  .btn{font-family:Verdana,sans-serif;font-size:14px;font-weight:bold;background:#FAFAFA;border:1px solid #000;padding:8px 14px;cursor:pointer}
+  .btn.on{background:#B00000;color:#fff}
+  input[type=number]{font-size:14px;width:70px;padding:4px;border:1px solid #7F9DB9}
+  #beat{display:inline-block;width:16px;height:16px;border-radius:50%;background:#bbb;vertical-align:middle;margin-left:8px}
+  #beat.on{background:#B00000}
+  #flash{display:none;position:fixed;inset:0;background:#000;z-index:9}
+  #flash.on{background:#fff}
+  .big{font-size:16px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bodyline">
+  <div class="logo">HAS_<span>Prepper</span>Disk</div>
+  <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Araçlar</div>
+
+  <table class="forumline alarm"><tr><td>Hayati tehlike varsa ve telefon çalışıyorsa: 112</td></tr></table>
+
+  <div class="toc">
+    <a href="#kalp">Kalp masajı ritmi</a> &middot; <a href="#isik">SOS ışığı</a> &middot;
+    <a href="#duduk">Düdük</a> &middot; <a href="#su">Su için çamaşır suyu</a>
+  </div>
+
+  <table class="forumline" id="kalp">
+    <tr><td class="cat">Kalp masajı ritmi</td></tr>
+    <tr><td class="row1">
+      <button class="btn" id="cprBtn">Başlat</button><i id="beat"></i>
+      <span class="big" id="cprCount"></span>
+      <ul style="margin-top:8px">
+        <li>Her seste bir kez bas. Ritim dakikada 110; önerilen aralık dakikada 100-120.</li>
+        <li>Göğüs kemiği en az 5 cm, en fazla 6 cm çökecek kadar bastır.</li>
+        <li>30 bası, 2 solunum. Solunum veremiyorsan durmadan yalnız bası yap.</li>
+      </ul>
+    </td></tr>
+    <tr><td class="src">Kaynak: Türk Kızılay İlk Yardım Birimi, “Yetişkinler İçin İlk Yardım” &mdash; “Erişkinlerde Temel Yaşam Desteği” (ilkyardim.org.tr). Bu sayaç ilk yardım eğitiminin yerini tutmaz.</td></tr>
+  </table>
+
+  <table class="forumline" id="isik">
+    <tr><td class="cat">SOS ışığı</td></tr>
+    <tr><td class="row1">
+      <button class="btn" id="sosBtn">Ekranı SOS diye yak</button>
+      <ul style="margin-top:8px">
+        <li>Ekran üç kısa, üç uzun, üç kısa yanıp söner ve tekrarlar. Ekran parlaklığını en yükseğe al.</li>
+        <li>Durdurmak için ekrana dokun.</li>
+        <li>Işığa duyarlı epilepsin varsa kullanma.</li>
+      </ul>
+    </td></tr>
+  </table>
+
+  <table class="forumline" id="duduk">
+    <tr><td class="cat">Düdük</td></tr>
+    <tr><td class="row1">
+      <button class="btn" id="whBtn">Düdük çal</button>
+      <ul style="margin-top:8px">
+        <li>Telefonun sesini en yükseğe al. Üç kez çalar, bekler, tekrarlar.</li>
+        <li>Gerçek bir düdük çok daha uzağa duyulur ve pil harcamaz; çantanda bir tane bulunsun.</li>
+      </ul>
+    </td></tr>
+  </table>
+
+  <table class="forumline" id="su">
+    <tr><td class="cat">Su için çamaşır suyu</td></tr>
+    <tr><td class="row1">
+      <label>Su: <input type="number" id="litre" min="1" max="1000" value="10"> litre</label>
+      &nbsp; <label><input type="checkbox" id="bulanik"> su bulanık, renkli ya da çok soğuk</label>
+      <div class="big" id="doz" style="margin:8px 0"></div>
+      <ul>
+        <li>Yalnız düz, kokusuz, katkısız ve etiketinde sodyum hipoklorit oranı <b>%6</b> yazan çamaşır suyu için. Oran yazmıyorsa ya da farklıysa suyu kaynat.</li>
+        <li>Karıştır, 30 dakika beklet. Hafif klor kokusu yoksa aynı miktarı tekrar ekle, 15 dakika daha beklet.</li>
+        <li>Ayrıntılar <a href="/home/acil.html#su">Acil Durum</a> sayfasında.</li>
+      </ul>
+    </td></tr>
+    <tr><td class="src">Kaynak: ABD Çevre Koruma Ajansı (EPA), “Emergency Disinfection of Drinking Water” &mdash; galon (3,8 litre) başına %6’lık çamaşır suyundan 8 damla; litre başına 2 damla buradan hesaplanmıştır.</td></tr>
+  </table>
+
+  <div class="copy">HAS_PrepperDisk &middot; Bu sayfa çevrimdışı çalışır.</div>
+</div></div>
+<div id="flash"></div>
+
+<script>
+let ac;
+function beep(hz, ms, vol){
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "square"; o.frequency.value = hz; g.gain.value = vol;
+  o.connect(g); g.connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + ms / 1000);
+}
+
+/* Kalp masajı: dakikada 110 vuruş, 30'a kadar sayar */
+let cpr = null, n = 0;
+const cprBtn = document.getElementById("cprBtn"), beat = document.getElementById("beat");
+cprBtn.onclick = () => {
+  if (cpr) { clearInterval(cpr); cpr = null; n = 0; cprBtn.textContent = "Başlat"; cprBtn.classList.remove("on");
+    document.getElementById("cprCount").textContent = ""; return; }
+  cprBtn.textContent = "Durdur"; cprBtn.classList.add("on");
+  cpr = setInterval(() => {
+    n = n % 30 + 1;
+    beep(n === 30 ? 1320 : 880, 60, 0.5);
+    document.getElementById("cprCount").textContent = " " + n;
+    beat.classList.add("on"); setTimeout(() => beat.classList.remove("on"), 120);
+  }, 60000 / 110);
+};
+
+/* SOS: 1 = açık, 0 = kapalı, birim 250 ms */
+const SOS = "10101" + "000" + "1110111011100" + "0" + "10101" + "0000000";
+let sos = null;
+const flash = document.getElementById("flash");
+document.getElementById("sosBtn").onclick = () => {
+  let i = 0;
+  flash.style.display = "block";
+  sos = setInterval(() => { flash.classList.toggle("on", SOS[i] === "1"); i = (i + 1) % SOS.length; }, 250);
+};
+flash.onclick = () => { clearInterval(sos); flash.style.display = "none"; flash.classList.remove("on"); };
+
+/* Düdük: üç kısa ses, sonra ara */
+let wh = null;
+const whBtn = document.getElementById("whBtn");
+function blow(){ for (let k = 0; k < 3; k++) setTimeout(() => wh && beep(3000, 600, 1), k * 900); }
+whBtn.onclick = () => {
+  if (wh) { clearInterval(wh); wh = null; whBtn.textContent = "Düdük çal"; whBtn.classList.remove("on"); return; }
+  whBtn.textContent = "Durdur"; whBtn.classList.add("on");
+  wh = setInterval(blow, 5000); blow();
+};
+
+/* Çamaşır suyu: %6 için litre başına 2 damla, bulanık suda iki katı (EPA) */
+function doz(){
+  const l = Number(document.getElementById("litre").value);
+  const out = document.getElementById("doz");
+  if (!(l >= 1 && l <= 1000)) { out.textContent = "1 ile 1000 litre arasında bir değer gir."; return; }
+  const d = Math.round(l * 2 * (document.getElementById("bulanik").checked ? 2 : 1));
+  out.textContent = `${d} damla`;
+}
+document.getElementById("litre").oninput = doz;
+document.getElementById("bulanik").onchange = doz;
+doz();
+</script>
+</body>
+</html>
