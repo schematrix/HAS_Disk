@@ -23,13 +23,14 @@
   .alarm td{background:#B00000;color:#fff;font-size:14px;font-weight:bold;text-align:center;padding:10px}
   .toc{margin:0 2px 10px;line-height:1.8}
   .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
+  .save{float:right;font-weight:bold}
   @media print{ body{background:#fff} .toc,.crumb{display:none} }
 </style>
 </head>
 <body>
 <div class="wrap"><div class="bodyline">
   <div class="logo">HAS_<span>Prepper</span>Disk</div>
-  <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Acil Durum</div>
+  <div class="crumb"><a class="save" href="/home/acil.html" download="HAS-acil-durum.html">Telefona kaydet</a><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Acil Durum</div>
 
   <table class="forumline alarm"><tr><td>Hayati tehlike varsa ve telefon çalışıyorsa: 112</td></tr></table>
 
@@ -135,5 +136,10 @@
 
   <div class="copy">HAS_PrepperDisk &middot; Bu sayfa çevrimdışı çalışır, yazdırılabilir.</div>
 </div></div>
+<script>
+/* Telefona kaydedilen kopya kutudan uzakta açılır: kutuya giden bağlantıları yazıya çevir. */
+if (!/^https?:$/.test(location.protocol))
+  for (const a of document.querySelectorAll('a[href^="/"]')) a.replaceWith(a.classList.contains("save") ? "" : a.textContent);
+</script>
 </body>
 </html>
