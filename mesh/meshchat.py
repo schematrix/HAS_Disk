@@ -18,6 +18,8 @@ Settings come from environment variables (/etc/default/has-meshchat):
   MESHCHAT_CHANNEL    gönderilen kanal / channel index to send on (0 = primary)
   MESHCHAT_MAX_BYTES  takma ad dahil mesaj sınırı / max message bytes incl. nickname
   MESHCHAT_COOLDOWN   aynı cihazdan iki mesaj arası saniye / seconds between sends per client
+  MESHCHAT_AUTO_ACK   özel mesajlara otomatik alındı yanıtı (1 = açık) / auto-reply to DMs (1 = on)
+  MESHCHAT_STATUS_CMD !durum komutuna durum yanıtı (1 = açık) / reply to !durum with status (1 = on)
 """
 
 import glob
@@ -47,6 +49,20 @@ COOLDOWN = float(os.getenv("MESHCHAT_COOLDOWN", "5"))
 MAX_NICK = 16
 RETRY_SECONDS = 10
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+THERMAL_PATH = "/sys/class/thermal/thermal_zone0/temp"
+UPTIME_PATH = "/proc/uptime"
+_STATUS_LINE_RE = re.compile(
+    r"^.+ OK \| (?:-?\d+(?:\.\d+)?|\?)C? \| acik (?:\d+(?:\.\d+)?|\?) saat$",
+    re.IGNORECASE,
+)
+
+
+def _env_flag(name):
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+AUTO_ACK = _env_flag("MESHCHAT_AUTO_ACK")
+STATUS_CMD = _env_flag("MESHCHAT_STATUS_CMD")
 
 
 def clean_text(value, limit_chars):
@@ -55,6 +71,29 @@ def clean_text(value, limit_chars):
     value = "".join(ch for ch in value if unicodedata.category(ch)[0] != "C" or ch == " ")
     value = re.sub(r"\s+", " ", value).strip()
     return value[:limit_chars]
+
+
+def is_auto_reply(text):
+    """Döngü koruması: otomatik yanıt metnini tanı / loop guard: detect auto-reply text."""
+    return text.lower().startswith("alindi:") or bool(_STATUS_LINE_RE.match(text))
+
+
+def format_status(name, thermal_path=None, uptime_path=None):
+    """Durum satırı üret / build status line (name, CPU temp, uptime)."""
+    name = clean_text(name, 500) or "Hub"
+    thermal_path = THERMAL_PATH if thermal_path is None else thermal_path
+    uptime_path = UPTIME_PATH if uptime_path is None else uptime_path
+    try:
+        with open(thermal_path, "r", encoding="utf-8") as f:
+            temp = f"{float(f.read().strip()) / 1000:.1f}"
+    except (OSError, ValueError):
+        temp = "?"
+    try:
+        with open(uptime_path, "r", encoding="utf-8") as f:
+            up = f"{float(f.read().split()[0]) / 3600:.1f}"
+    except (OSError, ValueError, IndexError):
+        up = "?"
+    return f"{name} OK | {temp}C | acik {up} saat"
 
 
 # --------------------------------------------------------------------- storage
@@ -163,7 +202,7 @@ class Radio:
     """Meshtastic bağlantısını yönetir, koparsa yeniden bağlanır.
     Keeps the Meshtastic connection alive and reconnects when it drops."""
 
-    def __init__(self, store, interface_factory=None):
+    def __init__(self, store, interface_factory=None, auto_ack=None, status_cmd=None, reply_cooldown=None):
         self.store = store
         self.iface = None
         self.device = None
@@ -171,6 +210,11 @@ class Radio:
         self.lock = threading.Lock()
         self.lost = threading.Event()
         self._factory = interface_factory
+        self.auto_ack = AUTO_ACK if auto_ack is None else bool(auto_ack)
+        self.status_cmd = STATUS_CMD if status_cmd is None else bool(status_cmd)
+        self.reply_cooldown = COOLDOWN if reply_cooldown is None else float(reply_cooldown)
+        self._last_reply = {}
+        self._reply_lock = threading.Lock()
 
     # pubsub geri çağrıları / pubsub callbacks -------------------------------
     def on_text(self, packet, interface=None):
@@ -183,16 +227,19 @@ class Radio:
             my_id = self.my_id()
             if from_id == my_id:
                 return  # kendi gönderdiğimiz / our own message
+            to_id = packet.get("toId") or "^all"
+            channel = 0 if packet.get("channel") is None else packet.get("channel")
+            clean = clean_text(text, 500)
             hop_start, hop_limit = packet.get("hopStart"), packet.get("hopLimit")
-            self.store.add(
+            row_id = self.store.add(
                 packet_id=packet.get("id"),
                 ts=packet.get("rxTime") or time.time(),
                 direction="in",
                 from_id=from_id,
                 from_name=self.node_name(from_id),
-                to_id=packet.get("toId") or "^all",
-                channel=packet.get("channel", 0),
-                text=clean_text(text, 500),
+                to_id=to_id,
+                channel=channel,
+                text=clean,
                 snr=packet.get("rxSnr"),
                 rssi=packet.get("rxRssi"),
                 hops=(hop_start - hop_limit) if hop_start is not None and hop_limit is not None else None,
@@ -200,6 +247,43 @@ class Radio:
             )
         except Exception:
             log.exception("could not store incoming packet")
+            return
+        if row_id is not None:
+            self._maybe_reply(from_id, to_id, my_id, channel, clean)
+
+    def _maybe_reply(self, from_id, to_id, my_id, channel, text):
+        if not my_id or to_id != my_id or not text:
+            return
+        if not re.fullmatch(r"![0-9a-fA-F]{8}", from_id):
+            return
+        from_id = from_id.lower()
+        if from_id in ("!00000000", "!ffffffff", my_id.lower()):
+            return
+        if is_auto_reply(text):
+            return
+        if self.status_cmd and text.lower() == "!durum":
+            reply = format_status(self.my_name())
+        elif self.auto_ack:
+            reply = f"alindi: {text[:40]}"
+        else:
+            return
+        if len(reply.encode("utf-8")) > MAX_BYTES:
+            log.debug("Otomatik yanıt bayt sınırını aştı / auto-reply exceeds byte limit")
+            return
+        with self._reply_lock:
+            now = time.monotonic()
+            self._last_reply = {
+                node: sent for node, sent in self._last_reply.items() if now - sent < self.reply_cooldown
+            }
+            if from_id in self._last_reply:
+                log.debug("otomatik yanıt hız sınırı / auto-reply rate-limited for %s", from_id)
+                return
+            # A database update can fail after the radio has accepted the packet.
+            self._last_reply[from_id] = now
+        try:
+            self.send(reply, destination_id=from_id, channel=channel)
+        except Exception:
+            log.exception("Otomatik yanıt işlenirken hata oluştu / error processing auto-reply")
 
     def on_lost(self, interface=None):
         log.warning("Radyo bağlantısı koptu / radio connection lost")
@@ -217,6 +301,15 @@ class Radio:
             return (info or {}).get("user", {}).get("id")
         except Exception:
             return None
+
+    def my_name(self):
+        iface = self.iface
+        try:
+            info = iface.getMyNodeInfo() if iface else None
+            user = (info or {}).get("user", {})
+            return user.get("longName") or user.get("shortName") or user.get("id") or "Hub"
+        except Exception:
+            return "Hub"
 
     def node_name(self, node_id):
         iface = self.iface
@@ -259,14 +352,16 @@ class Radio:
             out["error"] = str(exc)
         return out
 
-    def send(self, text):
-        """Metni mesh'e yayınla / broadcast text to the mesh. Returns stored row id."""
+    def send(self, text, destination_id=None, channel=None):
+        """Metni mesh'e gönder / send text to the mesh (broadcast or DM). Returns stored row id."""
         iface = self.iface
         if not self.connected():
             raise RuntimeError("Radyo bağlı değil / radio not connected")
         my_id = self.my_id()
+        dest = destination_id or "^all"
+        ch = CHANNEL if channel is None else channel
         row_id = self.store.add(packet_id=None, ts=time.time(), direction="out", from_id=my_id,
-                                from_name=None, to_id="^all", channel=CHANNEL, text=text,
+                                from_name=None, to_id=dest, channel=ch, text=text,
                                 snr=None, rssi=None, hops=None, status="queued")
         def on_ack(packet):
             # Yayın mesajlarında cihaz, başka bir düğümün mesajı tekrar yayınladığını
@@ -284,15 +379,20 @@ class Radio:
 
         from meshtastic.protobuf import portnums_pb2
 
-        with self.lock:
-            pkt = iface.sendData(
-                text.encode("utf-8"),
-                portNum=portnums_pb2.PortNum.TEXT_MESSAGE_APP,
-                wantAck=True,
-                onResponse=on_ack,
-                onResponseAckPermitted=True,
-                channelIndex=CHANNEL,
-            )
+        try:
+            with self.lock:
+                pkt = iface.sendData(
+                    text.encode("utf-8"),
+                    destinationId=dest,
+                    portNum=portnums_pb2.PortNum.TEXT_MESSAGE_APP,
+                    wantAck=True,
+                    onResponse=on_ack,
+                    onResponseAckPermitted=True,
+                    channelIndex=ch,
+                )
+        except Exception:
+            self.store.set_status(row_id, "failed")
+            raise
         self.store.mark_sent(row_id, getattr(pkt, "id", None))
         return row_id
 

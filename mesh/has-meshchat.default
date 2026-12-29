@@ -19,6 +19,17 @@ MESHCHAT_MAX_BYTES=200
 # Seconds a client must wait between messages (protects the mesh)
 MESHCHAT_COOLDOWN=5
 
+# İki yanıt türü de gönderen başına aynı bekleme süresini kullanır. Başarısız denemeler de süreyi başlatır.
+# Both replies share a per-sender cooldown, including failed attempts.
+# Bayt sınırını aşan yanıt gönderilmez. / Replies exceeding MESHCHAT_MAX_BYTES are skipped.
+# Özel mesaj kaydedilince "alindi:" ve mesajın ilk 40 karakterini gönder (1 = açık, varsayılan kapalı)
+# After storing a DM, reply with "alindi:" and up to 40 characters of its text (1 = on, default off)
+MESHCHAT_AUTO_ACK=0
+
+# Özel mesajla gelen "!durum" komutuna sıcaklık ve çalışma süresiyle yanıt ver (1 = açık, varsayılan kapalı)
+# Reply to direct "!durum" messages with temperature and uptime (1 = on, default off)
+MESHCHAT_STATUS_CMD=0
+
 MESHCHAT_DB=/library/meshchat/meshchat.db
 MESHCHAT_HOST=127.0.0.1
 MESHCHAT_PORT=8095
