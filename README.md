@@ -131,6 +131,7 @@ scripts/setup-ssd.sh       mounts the SSD at /library
 scripts/download-content.sh  downloads/updates ZIM files from Kiwix
 scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
+scripts/load-test.sh       response times with many simulated visitors (run from a computer on the hotspot)
 scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
 config/iiab-overrides.yml  Internet-in-a-Box settings
@@ -284,6 +285,7 @@ scripts/setup-ssd.sh         SSD'yi /library klasörüne bağlar
 scripts/download-content.sh  Kiwix'ten ZIM dosyalarını indirir/günceller
 scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
+scripts/load-test.sh         çok kişi bağlanmış gibi yapıp yanıt sürelerini ölçer (hotspot'a bağlı bilgisayardan)
 scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
 config/iiab-overrides.yml    Internet-in-a-Box ayarları
