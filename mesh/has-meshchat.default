@@ -1,0 +1,35 @@
+# HAS_PrepperDisk mesh sohbet ayarları / mesh chat settings
+# Değiştirdikten sonra / after editing:  sudo systemctl restart has-meshchat
+
+# Seri port. Boş bırakılırsa otomatik bulunur. Birden fazla USB seri cihaz varsa
+# /dev/serial/by-id/ altındaki tam yolu yaz.
+# Serial port; empty = auto-detect. With several USB serial devices, use the
+# full path under /dev/serial/by-id/.
+MESHCHAT_DEVICE=
+
+# Mesajların gönderileceği kanal (0 = birincil kanal)
+# Channel index to send on (0 = primary channel)
+MESHCHAT_CHANNEL=0
+
+# Takma ad dahil en fazla bayt (Meshtastic sınırı ~228)
+# Max bytes including the nickname (Meshtastic limit ~228)
+MESHCHAT_MAX_BYTES=200
+
+# Aynı cihazdan iki mesaj arasında beklenecek saniye (mesh'i korur)
+# Seconds a client must wait between messages (protects the mesh)
+MESHCHAT_COOLDOWN=5
+
+# İki yanıt türü de gönderen başına aynı bekleme süresini kullanır. Başarısız denemeler de süreyi başlatır.
+# Both replies share a per-sender cooldown, including failed attempts.
+# Bayt sınırını aşan yanıt gönderilmez. / Replies exceeding MESHCHAT_MAX_BYTES are skipped.
+# Özel mesaj kaydedilince "alindi:" ve mesajın ilk 40 karakterini gönder (1 = açık, varsayılan kapalı)
+# After storing a DM, reply with "alindi:" and up to 40 characters of its text (1 = on, default off)
+MESHCHAT_AUTO_ACK=0
+
+# Özel mesajla gelen "!durum" komutuna sıcaklık ve çalışma süresiyle yanıt ver (1 = açık, varsayılan kapalı)
+# Reply to direct "!durum" messages with temperature and uptime (1 = on, default off)
+MESHCHAT_STATUS_CMD=0
+
+MESHCHAT_DB=/library/meshchat/meshchat.db
+MESHCHAT_HOST=127.0.0.1
+MESHCHAT_PORT=8095
