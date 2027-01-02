@@ -37,14 +37,14 @@ old=""
 kept=0
 while read -r folder prefix _; do
   case "$folder" in '' | \#*) continue ;; esac
-  # Katalog satırı / catalog line:  href="https://.../<prefix>_YYYY-MM.zim.meta4" ... length="<bytes>"
-  entry=$(grep -oE "href=\"https://[^\"]*/${prefix}_[0-9]{4}-[0-9]{2}[a-z]?\.zim\.meta4\"[^>]*length=\"[0-9]+\"" "$CAT" | sort -u | tail -1)
+  # Katalog satırı / catalog line:  href="https://.../<prefix>_YYYY-MM.zim" length="<bytes>"  (eskiden / used to be .zim.meta4)
+  entry=$(grep -oE "href=\"https://[^\"]*/${prefix}_[0-9]{4}-[0-9]{2}[a-z]?\.zim(\.meta4)?\"[^>]*length=\"[0-9]+\"" "$CAT" | sort -u | tail -1)
   if [ -z "$entry" ]; then
     prev=$(grep -oE "\"${prefix//./\.}\":\{\"file\":\"[^\"]*\",\"bytes\":[0-9]+\}" <<<"$old" | head -1)
     if [ -n "$prev" ]; then items+="${items:+,}$prev"; kept=$((kept + 1)); fi
     continue
   fi
-  file=$(sed -E 's#^href="[^"]*/([^/"]*)\.meta4".*#\1#' <<<"$entry")
+  file=$(sed -E 's#^href="[^"]*/([^/"]*\.zim)(\.meta4)?".*#\1#' <<<"$entry")
   bytes=$(sed -E 's/.*length="([0-9]+)".*/\1/' <<<"$entry")
   items+="${items:+,}$(json "$prefix"):{\"file\":$(json "$file"),\"bytes\":$bytes}"
   n=$((n + 1))

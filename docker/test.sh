@@ -339,6 +339,21 @@ wait_job verify; check "doğrulama işi bitti / verify job ended" test -n "$JOB_
 check "iş kaydı 600 / job log mode 600" test "$(mode /library/has-admin/last-job.log)" = 600
 req GET /job; expect "iş durumu / job status" 200 '"name":"verify"'
 
+# Katalog bağlantısı .zim de olabilir eski .zim.meta4 de; ikisi de tanınmalı (internet istemez).
+# Catalog links may be .zim or the older .zim.meta4; both must be recognised (no internet needed).
+catalog_link() {
+  local out
+  out=$(docker exec "$NAME" sh -c 'd=$(mktemp -d) && cd "$d" &&
+    echo "zimit $1 x" >list.conf &&
+    echo "<link href=\"https://lb.download.kiwix.org/zim/zimit/$1_2026-12.zim$2\" length=\"12345\" />" >cat.xml &&
+    CATALOG_FILE=cat.xml SIZES_OUT=sizes.json bash /opt/has/scripts/catalog-sizes.sh list.conf >/dev/null && cat sizes.json; rm -rf "$d"' sh "$ZIM" "$1")
+  [[ $out == *"\"$ZIM\":{\"file\":\"${ZIM}_2026-12.zim\",\"bytes\":12345}"* ]]
+}
+check "katalogda .zim bağlantısı / .zim link in the catalog" catalog_link ""
+check "katalogda eski .zim.meta4 bağlantısı / older .zim.meta4 link" catalog_link .meta4
+other_link_ignored() { ! catalog_link .torrent; }
+check "başka uzantı alınmaz / other extensions are ignored" other_link_ignored
+
 # ---------------------------------------------------------------- indirme / download
 F=""
 if [ "$DOWNLOAD" = 1 ]; then
