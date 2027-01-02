@@ -1,0 +1,34 @@
+# HAS_PrepperDisk: Docker ile çalıştırma (Raspberry Pi olmayan cihazlar). Ayrıntı: docker/README.md
+# HAS_PrepperDisk: run with Docker (devices without a Raspberry Pi). Details: docker/README.md
+#
+#   docker compose up -d                                              # başlat / start
+#   docker compose exec has /opt/has/scripts/download-content.sh      # içerik indir / download content
+#
+# Ana sayfa / homepage: http://<cihaz-ip / device-ip>:8080/home/
+
+services:
+  has:
+    image: ghcr.io/schematrix/has-disk:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "${HAS_PORT:-8080}:8080"
+    volumes:
+      # ZIM dosyaları burada tutulur; harici disk için tam yol yazın (ör. /mnt/ssd/library).
+      # ZIM files are kept here; use a full path for an external disk (e.g. /mnt/ssd/library).
+      - "${HAS_LIBRARY:-./library}:/library"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      # su-exec ile root olmayan kullanıcıya geçiş + indirme betiğinin /library'ye yazması için.
+      # Switching to the non-root user with su-exec + the download script writing to /library.
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true

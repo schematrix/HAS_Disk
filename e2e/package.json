@@ -1,0 +1,18 @@
+{
+  "name": "has-e2e",
+  "private": true,
+  "description": "HAS tarayıcı testleri / browser tests (Playwright)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "playwright-1.54.2": "npm:@playwright/test@1.54.2",
+    "playwright-1.48.2": "npm:@playwright/test@1.48.2",
+    "playwright-1.46.1": "npm:@playwright/test@1.46.1",
+    "playwright-1.37.1": "npm:@playwright/test@1.37.1",
+    "playwright-1.29.2": "npm:@playwright/test@1.29.2",
+    "playwright-1.22.2": "npm:@playwright/test@1.22.2",
+    "axe-core": "4.14.0"
+  }
+}

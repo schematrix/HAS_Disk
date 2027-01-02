@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAS_PrepperDisk · Okuyucu</title>
+<meta name="description" content="HAS çevrimdışı kitaplığının okuyucusu / Reader for the HAS offline library">
+<link rel="icon" href="data:,">
+<script src="/home/has.js"></script>
+<style>
+  /* HAS okuyucu: Kiwix içeriğini bir çerçevede gösterir, üstte HAS çubuğu.
+     HAS reader: shows Kiwix content in a frame with the HAS bar on top. */
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;font:13px Verdana,Arial,sans-serif;background:#E5E5E5}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#006699;color:#fff}
+  .bar a,.bar button{font:12px Verdana,sans-serif;color:#fff;text-decoration:none;background:#0b6a99;border:1px solid #4fa3cc;
+    padding:5px 9px;border-radius:2px;cursor:pointer;white-space:nowrap}
+  .bar a.home{background:#B00000;border-color:#d24b4b;font-weight:bold}
+  .bar select,.bar input{font:12px Verdana,sans-serif;padding:4px 6px;border:1px solid #4fa3cc;border-radius:2px;max-width:100%}
+  .bar select{min-width:10em}
+  .bar form{display:flex;gap:4px;flex:1 1 14em;min-width:12em}
+  .bar input{flex:1;min-width:6em}
+  .lang button{padding:3px 6px}
+  .lang button[aria-pressed="true"]{background:#fff;color:#006699}
+  .lang{display:flex}
+  .bar select.theme{min-width:0}
+  .bar select#slang{min-width:0}
+  .i{display:none;vertical-align:-3px}
+  .br{display:none}
+  /* Dar ekran: düğmeler simgeye iner (tam adı title'da), çubuk iki satıra sığar.
+     Narrow screens: buttons shrink to icons (full name in title), the bar fits in two rows. */
+  @media (max-width:560px){
+    .bar{gap:4px;padding:4px 6px}
+    .i{display:inline-block} .l{display:none}
+    .br{display:block;flex-basis:100%;height:0}
+    .bar a,.bar button{padding:6px 9px}
+    .bar select{flex:1 1 6em;min-width:0}
+    .bar form{flex:1 1 6em;min-width:0}
+    .bar input{min-width:0}
+    .bar select.theme{flex:0 0 3.3em;width:3.3em;padding:4px 2px}
+  }
+  iframe{flex:1;border:0;width:100%;background:#fff}
+  .msg{padding:20px;background:#fff;flex:1}
+  .msg ul.fallback{font-size:16px;line-height:2}
+  /* Koyu tema (data-theme="dark", başta seçilir) / dark theme */
+  html[data-theme="dark"] body{background:#1b1f23;color:#e6e6e6}
+  html[data-theme="dark"] .bar{background:#1f2a33;border-bottom:1px solid #2f3b45}
+  html[data-theme="dark"] .bar a,html[data-theme="dark"] .bar button{background:#2a3742;border-color:#3d4d5a;color:#e6e6e6}
+  html[data-theme="dark"] .bar a.home{background:#8f2a2a;border-color:#b04545}
+  html[data-theme="dark"] .bar select,html[data-theme="dark"] .bar input{background:#151a1e;color:#e6e6e6;border-color:#3d4d5a}
+  html[data-theme="dark"] .lang button[aria-pressed="true"]{background:#7cc4ee;color:#151a1e}
+  html[data-theme="dark"] iframe,html[data-theme="dark"] .msg{background:#1b1f23;color:#e6e6e6}
+
+
+  /* Erişilebilirlik: içeriğe atla bağlantısı ve klavye odağı / accessibility: skip link and keyboard focus */
+  .skip{position:absolute;left:-9999px;top:0;z-index:1000;background:#000;color:#fff;padding:10px 14px;font-weight:bold}
+  .skip:focus{left:8px;top:8px}
+  :focus-visible{outline:3px solid #E8A200;outline-offset:2px}
+  main:focus{outline:none}
+  main{flex:1;display:flex;flex-direction:column;min-height:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">İçeriğe geç</a>
+<nav class="bar" data-title="bar">
+  <a class="home" href="/home/" data-title="home"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5V21h-6.5v-6h-5v6H3z"/></svg><span class="l" data-t="home"></span></a>
+  <a id="lib" href="#library" data-title="library"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 4h4v16H3zm6 0h4v16H9zm6.2 1.3 3.9-1 3.9 15.4-3.9 1z"/></svg><span class="l" data-t="library"></span></a>
+  <a id="book" href="#" data-title="book"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2.5H5zm7 4.5 6.5 6.5h-4.3V21H9.8v-7H5.5z"/></svg><span class="l" data-t="book"></span></a>
+  <select id="books" aria-label="Kaynak / Source"></select>
+  <select id="slang" data-title="slang" hidden></select>
+  <span class="br" aria-hidden="true"></span>
+  <form id="search"><input id="q" type="search" autocomplete="off"><button data-t="search"></button></form>
+  <button id="random" type="button" data-title="random"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4zm0 2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></svg><span class="l" data-t="random"></span></button>
+  <select id="theme" class="theme" aria-label="Tema / Theme"><option value="system" data-t="tSystem"></option><option value="dark" data-t="tDark"></option><option value="light" data-t="tLight"></option></select>
+  <span class="lang"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button></span>
+</nav>
+<main id="main" tabindex="-1">
+<iframe id="frame" title="Kiwix"></iframe>
+<div id="msg" class="msg" role="status" hidden></div>
+</main>
+
+<script>
+/* Adres: reader.html#<kitap>/<yol>  ya da  reader.html#search?books.name=..&pattern=..
+   Address: reader.html#<book>/<path>  or  reader.html#search?books.name=..&pattern=.. */
+const K = "/kiwix";
+/* Metinler www/home/has.js'de (bölüm "reader") / texts are in www/home/has.js (section "reader") */
+const t = k => HAS.t("reader." + k);
+const $ = id => document.getElementById(id);
+const frame = $("frame"), sel = $("books");
+let books = [], current = "";
+/* İstenen ama henüz yüklenmemiş sayfa. Kaynak hızlı değişince önceki sayfanın geç gelen "load" olayı yeni seçimi
+   ezmesin: başka kaynaktan gelen yükleme yok sayılır, istenen sayfa yeniden açılır.
+   The page asked for but not loaded yet. When the source changes quickly, a late "load" of the previous page must not
+   undo the new choice: a load from another source is ignored and the requested page is opened again. */
+let want = null, wantTries = 0, opened = "", pickedAll = false;
+const sourceOf = h => h.startsWith("library") ? "library" : h.startsWith("search?") ? "search" : h.split("/")[0];
+
+function applyLang(){
+  HAS.apply("reader");
+  if (sel.options[0]) sel.options[0].textContent = t("all");
+  fillLangs();
+  const l = current ? "" : searchLang();
+  $("q").placeholder = current ? t("ph") : l ? t("phLang").replace("{lang}", tOpt("langNames." + l) || l) : t("phAll");
+}
+/* "Tüm kaynaklar" seçiliyken kitapların dilleri (sayılarıyla); tek dil varsa gizli.
+   With "All sources", the languages of the books (with counts); hidden when there is only one. */
+function fillLangs(){
+  const s = $("slang"), n = {};
+  for (const b of books) if (b.lang) n[b.lang] = (n[b.lang] || 0) + 1;
+  const langs = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  s.hidden = !!current || langs.length < 2;
+  s.length = 0;
+  for (const l of langs) s.add(new Option(`${tOpt("langNames." + l) || l} (${n[l]})`, l));
+  s.value = searchLang();
+}
+const tOpt = k => { const v = HAS.t("reader." + k); return v === "reader." + k ? "" : v; };
+
+/* Kiwix, farklı dillerdeki kitaplarda birlikte arama yapmıyor ("Invalid request: Two or more books in different
+   languages"). "Tüm kaynaklar" seçiliyken kitaplar birden çok dildeyse arama sayfanın dilindeki kitaplarla
+   (books.filter.lang) yapılır; o dilde kitap yoksa en çok kitabı olan dille.
+   Kiwix does not search books in different languages together. With "All sources" and books in several languages,
+   the search uses the books in the page language (books.filter.lang); without any, the language with most books. */
+const ISO3 = { tr: "tur", en: "eng" };
+/* Arama dili seçimi tarayıcıda kalır (has-search-lang) / the search language choice is kept in the browser */
+let chosenLang = (() => { try { return localStorage.getItem("has-search-lang") || ""; } catch (e) { return ""; } })();
+function searchLang(){
+  const langs = books.map(b => b.lang).filter(Boolean);
+  if (new Set(langs).size < 2) return "";
+  if (chosenLang && langs.includes(chosenLang)) return chosenLang;
+  if (langs.includes(ISO3[HAS.lang])) return ISO3[HAS.lang];
+  const n = {};
+  for (const l of langs) n[l] = (n[l] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+}
+document.addEventListener("has-lang", applyLang);
+
+function showMsg(m){ frame.hidden = true; const e = $("msg"); e.textContent = m; e.hidden = false; }
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Kiwix'in kitaplık sayfası eski tarayıcılarda (ör. Chrome 102, Safari 15) listeyi çizemiyor. Birkaç saniye
+   içinde kitap bağlantısı çıkmazsa cihazdaki kaynaklar düz bir liste olarak gösterilir.
+   Kiwix's library page cannot draw its list in older browsers (e.g. Chrome 102, Safari 15). If no book link
+   shows up within a few seconds, the sources on the device are shown as a plain list. */
+let libTimer = null;
+function libraryFallback(){
+  clearTimeout(libTimer);
+  libTimer = setTimeout(() => {
+    let d;
+    try { d = frame.contentDocument; if (!d || !(d.location.pathname === K + "/" || d.location.pathname === K)) return; } catch(e) { return; }
+    if (d.querySelector('a[href*="viewer#"]') || !books.length) return;
+    const e = $("msg");
+    e.innerHTML = `<p>${escHtml(t("libFallback"))}</p><ul class="fallback">` +
+      books.map(b => `<li><a href="#${escHtml(b.name)}">${escHtml(b.title)}</a></li>`).join("") + "</ul>";
+    e.hidden = false; frame.hidden = true;
+  }, 8000);
+}
+
+/* Kiwix kataloğu: cihazdaki kaynaklar / the Kiwix catalog: sources on this device */
+async function loadBooks(){
+  const r = await fetch(K + "/catalog/v2/entries?count=-1");
+  const xml = new DOMParser().parseFromString(await r.text(), "application/xml");
+  for (const e of xml.querySelectorAll("entry")) {
+    const l = e.querySelector('link[type="text/html"]');
+    if (!l) continue;
+    const name = l.getAttribute("href").split("/").filter(Boolean).pop();
+    const lang = ((e.querySelector("language") || {}).textContent || "").trim();
+    books.push({ name, title: (e.querySelector("title") || {}).textContent || name, lang });
+  }
+  books.sort((a, b) => a.title.localeCompare(b.title, HAS.lang));
+  sel.add(new Option(t("all"), ""));
+  for (const b of books) sel.add(new Option(b.title, b.name));
+}
+
+function setCurrent(name){
+  current = name || "";
+  sel.value = current;
+  $("book").hidden = !current;
+  $("book").href = current ? "#" + current : "#";
+  $("random").hidden = !current && !books.length;
+  applyLang();
+}
+
+/* Adres çubuğundaki # → çerçevedeki Kiwix adresi / hash → Kiwix address in the frame */
+/* #library: Kiwix'in kitaplık sayfası, HAS çubuğuyla. ?has=1, Docker'daki nginx'in /kiwix/ → okuyucu
+   yönlendirmesini atlatır (çerçeve içinde döngü olmasın). / #library: Kiwix's library page with the HAS bar.
+   ?has=1 skips the Docker nginx /kiwix/ → reader redirect (no loop inside the frame). */
+function hashToSrc(h){
+  if (h === "library" || h.startsWith("library?")) return K + "/?has=1" + (h.length > 8 ? "#" + h.slice(8) : "");
+  if (h.startsWith("search?")) {
+    const p = new URLSearchParams(h.slice(7)), l = searchLang();
+    if (!p.get("books.name") && !p.get("books.filter.lang") && l) p.set("books.filter.lang", l);
+    return K + "/search?" + p.toString();
+  }
+  return K + "/content/" + h;
+}
+function open(h){
+  if (!h) return;
+  pickedAll = false;
+  clearTimeout(libTimer);
+  frame.hidden = false; $("msg").hidden = true;
+  opened = h;
+  if (frame.dataset.h !== h) { frame.dataset.h = h; want = h; wantTries = 0; frame.src = hashToSrc(h); }
+  if (h === "library" || h.startsWith("library?")) setCurrent("");
+  else if (h.startsWith("search?")) setCurrent(new URLSearchParams(h.slice(7)).get("books.name") || "");
+  else setCurrent(h.split("/")[0]);
+}
+
+/* Çerçevede gezinince adres çubuğu ve kaynak seçimi güncellenir (aynı kaynak, okunabilir).
+   Navigating inside the frame updates the address bar and the source selector (same origin, readable). */
+frame.addEventListener("load", () => {
+  let loc;
+  try { loc = frame.contentWindow.location; } catch(e) { return; }
+  const isLib = loc.pathname === K + "/" || loc.pathname === K;
+  const got = isLib ? "library" : loc.pathname === K + "/search" ? "search"
+    : loc.pathname.startsWith(K + "/content/") ? decodeURI(loc.pathname.slice(K.length + 9)).split("/")[0] : "";
+  // En fazla iki kez yeniden denenir (döngü olmasın) / retried at most twice (no loop)
+  if (want && sourceOf(want) !== got && ++wantTries <= 2) { frame.src = hashToSrc(want); return; }
+  want = null; wantTries = 0;
+  // Kitaplıkta bir kitaba tıklanınca (Kiwix /viewer#kitap bağlantısı) okuyucuda aç; sayfa içeriği
+  // sonradan yüklendiği için tıklama belge düzeyinde yakalanır.
+  // A click on a book in the library (Kiwix's /viewer#book link) opens it in the reader; the list is
+  // built later by script, so the click is caught at document level.
+  if (loc.pathname === K + "/" || loc.pathname === K) {
+    frame.contentDocument.addEventListener("click", ev => {
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      const m = a.getAttribute("href").match(/\/viewer#(.+)$/);
+      if (m) { ev.preventDefault(); location.hash = decodeURIComponent(m[1]); }
+    }, true);
+    // Kiwix kitaplık sayfasının karanlık teması yok; karanlık temada renkleri ters çevir (resimler korunur).
+    // Kiwix's library page has no dark theme; in dark mode invert its colours (images kept as they are).
+    libraryTheme();
+    libraryFallback();
+    if (!location.hash.slice(1).startsWith("library")) history.replaceState(null, "", "#library");
+    setCurrent("");
+    try { document.title = (frame.contentDocument.title || "Kiwix") + " · HAS_PrepperDisk"; } catch(e) {}
+    return;
+  }
+  let h = "";
+  if (loc.pathname.startsWith(K + "/content/")) h = decodeURI(loc.pathname.slice(K.length + 9)) + loc.hash;
+  else if (loc.pathname === K + "/search") h = "search" + loc.search;
+  if (!h) return;
+  // Kullanıcı adresi yeni değiştirdiyse (kaynak seçimi) ve hashchange henüz işlenmediyse eski sayfanın yüklemesi
+  // adresi geri yazmamalı: yeni adres açılır. (CI'da iPhone'da görüldü: seçim kayboluyordu.)
+  // If the user just changed the address (source picker) and hashchange has not run yet, the old page's load must
+  // not write the address back: the new address is opened. (Seen on the iPhone in CI: the choice got lost.)
+  const cur = decodeURI(location.hash.slice(1));
+  if (cur && cur !== opened && cur !== h) { open(cur); return; }
+  // "Tüm kaynaklar" seçildiyse çerçevedeki sayfanın yüklemesi seçimi geri almaz (CI'da Android'de görüldü).
+  // With "All sources" chosen, a page load in the frame does not undo the choice (seen on Android in CI).
+  if (pickedAll) { frame.dataset.h = h; return; }
+  // Sayfadan çıkılıyorsa (ör. ana sayfa düğmesi) adres yazılmaz: WebKit'te replaceState bekleyen gezinmeyi iptal edebiliyor.
+  // When leaving the page (e.g. the home button) the address is not written: in WebKit replaceState can cancel the pending navigation.
+  if (leaving) return;
+  frame.dataset.h = h;
+  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+  open(h);
+  // Çerçevenin adı ekran okuyucuda açık sayfanın başlığı olur / the frame's name is the open page's title for screen readers
+  try { frame.title = frame.contentDocument.title || "Kiwix"; document.title = (frame.contentDocument.title || "") + " · HAS_PrepperDisk"; } catch(e) {}
+});
+
+/* Kitaplık sayfasına koyu tema (Kiwix'in kendi koyu teması yok) / dark theme for the library page */
+function libraryTheme(){
+  let d;
+  try { d = frame.contentDocument; if (!d || !(d.location.pathname === K + "/" || d.location.pathname === K)) return; } catch(e) { return; }
+  const old = d.getElementById("has-dark");
+  if (document.documentElement.dataset.theme === "dark") {
+    if (old) return;
+    const st = d.createElement("style");
+    st.id = "has-dark";
+    st.textContent = "html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,svg,picture,video{filter:invert(1) hue-rotate(180deg)}";
+    d.head.appendChild(st);
+  } else if (old) old.remove();
+}
+document.addEventListener("has-theme", libraryTheme);
+$("theme").value = document.documentElement.dataset.themeChoice || "system";
+$("theme").onchange = () => hasTheme($("theme").value);
+
+window.addEventListener("hashchange", () => open(decodeURI(location.hash.slice(1))));
+let leaving = false;
+window.addEventListener("beforeunload", () => { leaving = true; });
+window.addEventListener("pageshow", () => { leaving = false; });
+
+$("slang").onchange = () => {
+  chosenLang = $("slang").value;
+  try { localStorage.setItem("has-search-lang", chosenLang); } catch (e) {}
+  applyLang();
+  // Açık olan "tüm kaynaklar" araması yeni dilde yeniden / an open all-sources search runs again in the new language
+  const h = decodeURI(location.hash.slice(1));
+  if (h.startsWith("search?")) {
+    const p = new URLSearchParams(h.slice(7));
+    if (!p.get("books.name")) { p.set("books.filter.lang", chosenLang); location.hash = "search?" + p.toString(); }
+  }
+};
+sel.onchange = () => {
+  if (!sel.value) { pickedAll = true; setCurrent(""); }
+  location.hash = sel.value ? sel.value : "";
+};
+$("book").onclick = e => { e.preventDefault(); if (current) { frame.dataset.h = ""; location.hash = current; open(current); } };
+$("random").onclick = () => {
+  const b = current || (books[Math.floor(Math.random() * books.length)] || {}).name;
+  if (b) { want = null; frame.hidden = false; $("msg").hidden = true; frame.src = `${K}/random?content=${encodeURIComponent(b)}`; }
+};
+$("search").onsubmit = e => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (!q) return;
+  const p = new URLSearchParams();
+  if (current) p.set("books.name", current);
+  p.set("pattern", q);
+  location.hash = "search?" + p.toString();
+};
+
+applyLang();
+loadBooks().then(() => {
+  if (!books.length) return showMsg(t("none"));
+  const h = decodeURI(location.hash.slice(1));
+  if (h) open(h); else location.hash = books[0].name;
+  applyLang();
+}).catch(() => showMsg(t("noKiwix")));
+</script>
+</body>
+</html>

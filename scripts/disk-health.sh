@@ -15,7 +15,9 @@ OUT="$WEB/home/disk.json"
 warn=()
 add(){ warn+=("$1"); echo "!! $1"; }
 
-if mountpoint -q "$LIB"; then
+# findmnt bağlama tablosuna bakar (mountpoint yalnız aygıt numarasını karşılaştırır); Docker imajında util-linux-misc yok.
+# findmnt reads the mount table (mountpoint only compares device numbers); the Docker image has no util-linux-misc.
+if findmnt -rn --mountpoint "$LIB" >/dev/null; then
   src=$(findmnt -no SOURCE "$LIB")
   case ",$(findmnt -no OPTIONS "$LIB")," in
     *,ro,*) add "Disk salt okunur moda geçmiş. Bu genellikle dosya sistemi hatası demektir; içerikleri yedekleyin.";;
